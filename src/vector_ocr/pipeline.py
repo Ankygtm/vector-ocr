@@ -2,6 +2,7 @@
 
 import io
 import logging
+import time
 from pathlib import Path
 from typing import Any, TypeVar
 
@@ -20,7 +21,7 @@ from .ocr.mock import MockOCREngine
 from .ocr.paddle import PaddleOCREngine
 from .ocr.router import OCRRouter
 from .preprocessing.image import ImagePreprocessor
-from .schemas.region import OCRRegion
+from .schemas.region import OCRRegion, ContentType
 from .schemas.result import OCRResult, PageResult
 
 logger = logging.getLogger(__name__)
@@ -44,7 +45,6 @@ class OCRPipeline:
             extractor: LLMExtractor | Any | None = None,
     ) -> None:
         self.config = config or OCRConfig()
-
         # Step components
         self.preprocessor = preprocessor or ImagePreprocessor(config=self.config.preprocessing)
         self.detector = detector or LayoutDetector(use_structure_model=self.config.enable_layout)
@@ -105,17 +105,6 @@ class OCRPipeline:
             model: Any | None = None,
             extractor: LLMExtractor | Any | None = None,
     ) -> OCRResult:
-        """Execute full OCR pipeline on the provided document input.
-
-        Args:
-            source: Image path, bytes, file-like object, PIL Image, or list of images/pages.
-            schema: Optional Pydantic model, JSON schema file path, field list, or dictionary.
-            model: Optional model instance (e.g. google.adk.models.LiteLlm, LiteLlm) or model name string.
-            extractor: Optional custom extractor instance or model callable.
-
-        Returns:
-            OCRResult object with pages, regions, bounding boxes, full text, and extraction.
-        """
         # Convert source into list of PIL Image pages
         pages = self._load_pages(source)
         if not pages:
@@ -149,19 +138,34 @@ class OCRPipeline:
                 r.page_number = page_idx
 
             # 3. Printed vs Handwriting Classification
+            handwritten_sum = 0
+            printed_sum = 0
             if self.config.enable_classification:
                 for region in detected_regions:
-                    self.classifier.classify_region(processed_img, region)
+                    region = self.classifier.classify_region(processed_img, region)
+                    handwritten_sum += 1 if region.content_type == ContentType.HANDWRITTEN else 0
+                    printed_sum += 1 if region.content_type == ContentType.PRINTED else 0
+            print(f"Handwritten: {handwritten_sum} | Printed: {printed_sum}")
+            content_type = ContentType.HANDWRITTEN if handwritten_sum > printed_sum else ContentType.PRINTED
 
             # 4. OCR Routing & Recognition
-            recognized_regions = self.router.route_and_recognize(processed_img, detected_regions)
+            start_time = time.perf_counter()
 
-            # Filter by confidence threshold
+            recognized_regions = self.router.route_and_recognize(
+                processed_img,
+                content_type
+            )
+
+            total_time = time.perf_counter() - start_time
+
+            print(f"Total recognition time: {total_time:.4f}s")
+            print(
+                [r.confidence for r in recognized_regions],
+            )
             filtered_regions = [
                 r for r in recognized_regions if r.confidence >= self.config.confidence_threshold
             ]
 
-            # 5. Layout Reconstruction & Reading Order
             page_res = self.layout_processor.process_page(
                 regions=filtered_regions,
                 page_number=page_idx,
@@ -171,7 +175,6 @@ class OCRPipeline:
         # Combine text across all pages
         full_text = "\n\n".join(p.text for p in page_results if p.text)
 
-        # 6. Optional LLM / Schema-driven Extraction
         extracted_data = None
         if schema is not None:
             from .extraction.schema import load_schema

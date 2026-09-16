@@ -48,7 +48,7 @@ class OCRConfig(BaseModel):
     ocr_engine: str = "auto"  # "auto", "paddle", "mock", "custom"
     handwriting_engine: str = "auto"
     languages: list[str] = Field(default_factory=lambda: ["en"])
-    confidence_threshold: float = 0.5
+    confidence_threshold: float = 0.85
 
     preprocessing: PreprocessingConfig = Field(default_factory=PreprocessingConfig)
     llm: LLMConfig = Field(default_factory=LLMConfig)

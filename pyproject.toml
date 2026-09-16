@@ -61,6 +61,7 @@ all = [
     "pytest-cov>=4.0.0",
     "ruff>=0.1.0",
     "build>=1.0.0",
+    "handwriting-classifier @ git+https://github.com/Ankygtm/Handwriting-Classifier.git",
 ]
 
 [project.scripts]
