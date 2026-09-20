@@ -1,12 +1,30 @@
 """Test OCRPipeline end-to-end processing."""
 
-
 from PIL import Image
 from pydantic import BaseModel
 
-from vector_ocr.ocr.mock import MockOCREngine
+from vector_ocr.ocr.base import OCREngine
 from vector_ocr.pipeline import OCRPipeline
-from vector_ocr.schemas import OCRResult
+from vector_ocr.schemas import OCRRegion, OCRResult
+
+
+class MockPipelineEngine(OCREngine):
+    def __init__(self, default_text: str = "Test Content") -> None:
+        self._text = default_text
+
+    @property
+    def name(self) -> str:
+        return "mock_engine"
+
+    def recognize(self, image: Image.Image, regions: list[OCRRegion] | None = None) -> list[OCRRegion]:
+        return [
+            OCRRegion(
+                text=self._text,
+                confidence=0.95,
+                bbox=[0, 0, image.width, image.height],
+                engine=self.name,
+            )
+        ]
 
 
 class SampleReceipt(BaseModel):
@@ -15,7 +33,7 @@ class SampleReceipt(BaseModel):
 
 
 def test_pipeline_basic_process():
-    pipeline = OCRPipeline(ocr_engine=MockOCREngine(default_text="Receipt Total: 42.50"))
+    pipeline = OCRPipeline(ocr_engine=MockPipelineEngine(default_text="Receipt Total: 42.50"))
     img = Image.new("RGB", (300, 300), color="white")
 
     result = pipeline.process(img)
@@ -27,7 +45,7 @@ def test_pipeline_basic_process():
 
 
 def test_pipeline_with_schema_extraction():
-    pipeline = OCRPipeline(ocr_engine=MockOCREngine(default_text="store: Apple Store\ntotal: 999.00"))
+    pipeline = OCRPipeline(ocr_engine=MockPipelineEngine(default_text="store: Apple Store\ntotal: 999.00"))
     img = Image.new("RGB", (300, 300), color="white")
 
     result = pipeline.process(img, schema=SampleReceipt)
@@ -38,7 +56,7 @@ def test_pipeline_with_schema_extraction():
 
 
 def test_pipeline_multipage_list():
-    pipeline = OCRPipeline(ocr_engine=MockOCREngine(default_text="Page Content"))
+    pipeline = OCRPipeline(ocr_engine=MockPipelineEngine(default_text="Page Content"))
     img1 = Image.new("RGB", (200, 200), color="white")
     img2 = Image.new("RGB", (200, 200), color="white")
 

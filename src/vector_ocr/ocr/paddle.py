@@ -2,7 +2,6 @@
 
 import logging
 from typing import Any
-
 from PIL import Image
 
 from vector_ocr.exceptions import OCRModelError
@@ -13,18 +12,12 @@ logger = logging.getLogger(__name__)
 
 
 class PaddleOCREngine(OCREngine):
-    """PaddleOCR-backed text recognition engine.
-
-    Follows architecture rule: Model instances are loaded once per engine instance
-    and reused across documents.
-    """
-
     def __init__(
-            self,
-            lang: str = "en",
-            use_gpu: bool = False,
-            use_angle_cls: bool = True,
-            **paddle_kwargs: Any,
+        self,
+        lang: str = "en",
+        use_gpu: bool = False,
+        use_angle_cls: bool = True,
+        **paddle_kwargs: Any,
     ) -> None:
         self.lang = lang
         self.use_gpu = use_gpu
@@ -37,11 +30,9 @@ class PaddleOCREngine(OCREngine):
         return "paddleocr"
 
     def _get_engine(self) -> Any:
-        """Lazy load PaddleOCR engine once."""
         if self._engine is None:
             import os
 
-            # Disable PIR executor and oneDNN to avoid runtime incompatibility in newer Paddle versions
             os.environ.setdefault("FLAGS_enable_pir_api", "0")
             os.environ.setdefault("FLAGS_enable_pir_in_executor", "0")
 
@@ -50,48 +41,48 @@ class PaddleOCREngine(OCREngine):
 
                 if hasattr(paddle, "set_flags"):
                     try:
-                        paddle.set_flags(
-                            {"FLAGS_enable_pir_api": 0, "FLAGS_enable_pir_in_executor": 0}
-                        )
+                        paddle.set_flags({"FLAGS_enable_pir_api": 0, "FLAGS_enable_pir_in_executor": 0})
                     except Exception:
                         pass
             except Exception:
                 pass
 
             try:
-                from paddleocr import PaddleOCR  # type: ignore
+                from paddleocr import PaddleOCR
 
                 logger.info(f"Initializing PaddleOCR (lang={self.lang}, use_gpu={self.use_gpu})...")
                 init_kwargs = {
-                    "use_angle_cls": self.use_angle_cls,
                     "lang": self.lang,
-                    # "use_gpu": self.use_gpu,
                     "enable_mkldnn": False,
                     **self.paddle_kwargs,
                 }
-                self._engine = PaddleOCR(**init_kwargs)
+                try:
+                    self._engine = PaddleOCR(use_textline_orientation=self.use_angle_cls, **init_kwargs)
+                except (TypeError, ValueError):
+                    self._engine = PaddleOCR(use_angle_cls=self.use_angle_cls, **init_kwargs)
             except ImportError as e:
                 raise OCRModelError(
-                    "PaddleOCR is not installed. Install it via `pip install 'vector-ocr[paddle]'` "
-                    "or `pip install paddlepaddle paddleocr`."
+                    "PaddleOCR is not installed. Install via `pip install 'vector-ocr[paddle]'`."
                 ) from e
             except Exception as e:
                 raise OCRModelError(f"Failed to initialize PaddleOCR engine: {e}") from e
         return self._engine
 
     def recognize(
-            self,
-            image: Image.Image,
-            regions: list[OCRRegion] | None = None,
+        self,
+        image: Image.Image,
+        regions: list[OCRRegion] | None = None,
     ) -> list[OCRRegion]:
-        """Recognize text in the image using PaddleOCR."""
         import numpy as np
 
         engine = self._get_engine()
         img_np = np.array(image.convert("RGB"))
 
         try:
-            results = engine.ocr(img_np)
+            if hasattr(engine, "predict"):
+                results = engine.predict(img_np)
+            else:
+                results = engine.ocr(img_np)
         except Exception as e:
             logger.error(f"PaddleOCR recognition failed: {e}")
             raise OCRModelError(f"PaddleOCR processing failed: {e}") from e
@@ -104,8 +95,6 @@ class PaddleOCREngine(OCREngine):
         if page_result is None:
             return ocr_regions
 
-        # Format 1: PaddleOCR 3.x / PaddleX dict output format
-        # Structure: {'rec_texts': [...], 'rec_scores': [...], 'rec_polys': [...], 'rec_boxes': [...], 'dt_polys': [...]}
         if isinstance(page_result, dict) and ("rec_texts" in page_result or "dt_polys" in page_result):
             texts = page_result.get("rec_texts") or []
             scores = page_result.get("rec_scores") or [1.0] * len(texts)
@@ -161,8 +150,6 @@ class PaddleOCREngine(OCREngine):
 
             return ocr_regions
 
-        # Format 2: PaddleOCR 2.x list of lines format
-        # Structure: [ [polygon, (text, score)], ... ]
         if isinstance(page_result, list):
             for item in page_result:
                 if not item:

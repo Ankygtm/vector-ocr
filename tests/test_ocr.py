@@ -2,34 +2,46 @@
 
 from PIL import Image
 
-from vector_ocr.ocr import MockOCREngine, OCRRouter
-from vector_ocr.schemas import ContentType, OCRRegion
+from vector_ocr.ocr.base import OCREngine
+from vector_ocr.ocr.router import OCRRouter
+from vector_ocr.schemas import OCRRegion
 
 
-def test_mock_ocr_engine():
-    engine = MockOCREngine(default_text="Hello Vector OCR", confidence=0.99)
+class DummyOCREngine(OCREngine):
+    def __init__(self, default_text: str = "Test Text", confidence: float = 0.99) -> None:
+        self._text = default_text
+        self._confidence = confidence
+
+    @property
+    def name(self) -> str:
+        return "dummy"
+
+    def recognize(self, image: Image.Image, regions: list[OCRRegion] | None = None) -> list[OCRRegion]:
+        return [
+            OCRRegion(
+                text=self._text,
+                confidence=self._confidence,
+                bbox=[0, 0, image.width, image.height],
+                engine=self.name,
+            )
+        ]
+
+
+def test_dummy_ocr_engine():
+    engine = DummyOCREngine(default_text="Hello Vector OCR", confidence=0.99)
     img = Image.new("RGB", (400, 200), color="white")
     regions = engine.recognize(img)
 
     assert len(regions) == 1
     assert regions[0].text == "Hello Vector OCR"
     assert regions[0].confidence == 0.99
-    assert regions[0].engine == "mock"
+    assert regions[0].engine == "dummy"
 
 
-def test_ocr_router_printed_and_handwriting():
-    printed_engine = MockOCREngine(default_text="Printed Content")
-    handwriting_engine = MockOCREngine(default_text="Handwritten Content")
-    router = OCRRouter(printed_engine=printed_engine, handwriting_engine=handwriting_engine)
-
+def test_ocr_router():
+    engine = DummyOCREngine(default_text="Routed Content")
+    router = OCRRouter(engine=engine)
     img = Image.new("RGB", (500, 500), color="white")
-
-    regions = [
-        OCRRegion(text="", bbox=[0, 0, 500, 100], content_type=ContentType.PRINTED),
-        OCRRegion(text="", bbox=[0, 100, 500, 200], content_type=ContentType.HANDWRITTEN),
-    ]
-
-    routed_regions = router.route_and_recognize(img, regions)
-    assert len(routed_regions) == 2
-    assert routed_regions[0].text == "Printed Content"
-    assert routed_regions[1].text == "Handwritten Content"
+    routed = router.route_and_recognize(img)
+    assert len(routed) == 1
+    assert routed[0].text == "Routed Content"

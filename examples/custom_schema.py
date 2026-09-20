@@ -1,14 +1,29 @@
 """Example demonstrating schema-driven extraction with Pydantic."""
 
-
 from PIL import Image
 from pydantic import BaseModel, Field
 
 from vector_ocr import OCRConfig, OCRPipeline
-from vector_ocr.ocr import MockOCREngine
+from vector_ocr.ocr.base import OCREngine
+from vector_ocr.schemas import OCRRegion
 
 
-# 1. Define custom business schema
+class CustomExampleEngine(OCREngine):
+    @property
+    def name(self) -> str:
+        return "example_engine"
+
+    def recognize(self, image: Image.Image, regions: list[OCRRegion] | None = None) -> list[OCRRegion]:
+        text = (
+            "doctor_name: Dr. Smith\n"
+            "patient_name: Jane Doe\n"
+            "diagnosis: Acute Bronchitis\n"
+            "medication: Amoxicillin\n"
+            "dosage: 500mg twice daily\n"
+        )
+        return [OCRRegion(text=text, bbox=[0, 0, image.width, image.height], engine=self.name)]
+
+
 class MedicalPrescription(BaseModel):
     doctor_name: str | None = Field(default=None, description="Doctor name")
     patient_name: str | None = Field(default=None, description="Patient name")
@@ -18,24 +33,12 @@ class MedicalPrescription(BaseModel):
 
 
 def main():
-    # 2. Configure OCR pipeline
     config = OCRConfig(
         enable_preprocessing=True,
         enable_layout=True,
     )
 
-    # For illustration, provide text output
-    sample_text = (
-        "doctor_name: Dr. Smith\n"
-        "patient_name: Jane Doe\n"
-        "diagnosis: Acute Bronchitis\n"
-        "medication: Amoxicillin\n"
-        "dosage: 500mg twice daily\n"
-    )
-    mock_engine = MockOCREngine(default_text=sample_text)
-    pipeline = OCRPipeline(config=config, ocr_engine=mock_engine)
-
-    # 3. Process image with schema validation
+    pipeline = OCRPipeline(config=config, ocr_engine=CustomExampleEngine())
     dummy_img = Image.new("RGB", (400, 300), color="white")
     result = pipeline.process(dummy_img, schema=MedicalPrescription)
 

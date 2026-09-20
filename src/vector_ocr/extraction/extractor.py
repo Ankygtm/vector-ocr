@@ -17,8 +17,6 @@ T = TypeVar("T", bound=BaseModel)
 
 
 class LLMExtractor:
-    """Extracts structured data conforming to Pydantic schemas using an LLM model instance, callable, or LiteLLM."""
-
     def __init__(
         self,
         model: Any | None = None,
@@ -29,7 +27,6 @@ class LLMExtractor:
         self.model = model
         self.custom_caller = custom_caller
 
-        # If model is a string, store in config
         if isinstance(model, str):
             self.config.model = model
             self.model = None
@@ -39,7 +36,6 @@ class LLMExtractor:
         ocr_input: str | PageResult | OCRResult,
         schema: type[T],
     ) -> T:
-        """Extract structured data from OCR text conforming to the given Pydantic schema."""
         if isinstance(ocr_input, str):
             text = ocr_input
         elif isinstance(ocr_input, PageResult):
@@ -50,27 +46,20 @@ class LLMExtractor:
             raise OCRExtractionError(f"Unsupported OCR input type for extraction: {type(ocr_input)}")
 
         if not text.strip():
-            logger.warning("Empty OCR text provided for extraction, returning default schema instance.")
             return schema()
 
-        # 1. Custom user-supplied model instance (e.g. Google ADK LiteLlm, BaseLlm, LangChain)
         if self.model is not None and not isinstance(self.model, str):
             raw_data = self._invoke_model_instance(self.model, text, schema)
-        # 2. Custom callable function
         elif self.custom_caller is not None and callable(self.custom_caller):
             raw_data = self._invoke_custom_caller(text, schema)
-        # 3. Built-in LiteLLM provider
         elif self.config.model:
             raw_data = self._call_llm(text, schema)
-        # 4. Fallback heuristic
         else:
             raw_data = self._heuristic_extract(text, schema)
 
-        # If already a valid schema instance, return directly
         if isinstance(raw_data, schema):
             return raw_data
 
-        # Validate with Pydantic schema
         try:
             return schema.model_validate(raw_data)
         except ValidationError as e:
@@ -78,7 +67,6 @@ class LLMExtractor:
             raise OCRValidationError(f"Extracted data does not match target schema {schema.__name__}: {e}") from e
 
     def _invoke_custom_caller(self, text: str, schema: type[T]) -> Any:
-        """Execute user-supplied external model or callable."""
         try:
             import inspect
 
@@ -106,7 +94,6 @@ class LLMExtractor:
         return result
 
     def _invoke_model_instance(self, model_obj: Any, text: str, schema: type[T]) -> Any:
-        """Invoke an instantiated model object (such as Google ADK LiteLlm, BaseLlm, LangChain, etc.)."""
         schema_json = json.dumps(schema.model_json_schema(), indent=2)
         system_prompt = (
             "You are an expert document data extraction engine. "
@@ -119,7 +106,6 @@ class LLMExtractor:
 
         content = None
 
-        # 1. Google ADK / LiteLlm instance (has .model attribute or is a LiteLlm instance)
         if hasattr(model_obj, "model") and isinstance(getattr(model_obj, "model"), str):
             try:
                 import litellm
@@ -141,7 +127,6 @@ class LLMExtractor:
             except Exception as e:
                 logger.error(f"Failed invoking model object via litellm: {e}")
 
-        # 2. Objects with standard generate / invoke / predict methods
         if content is None:
             combined_prompt = f"{system_prompt}\n\n{user_prompt}"
             if hasattr(model_obj, "generate_content"):
@@ -165,9 +150,8 @@ class LLMExtractor:
         return content
 
     def _call_llm(self, text: str, schema: type[T]) -> dict[str, Any]:
-        """Call LLM provider using litellm with structured JSON output."""
         try:
-            import litellm  # type: ignore
+            import litellm
 
             schema_json = json.dumps(schema.model_json_schema(), indent=2)
             system_prompt = (
@@ -206,8 +190,6 @@ class LLMExtractor:
 
             response = litellm.completion(**kwargs)
             content = response.choices[0].message.content
-
-            # Parse JSON from response
             cleaned_json = self._clean_json_string(content)
             return json.loads(cleaned_json)
         except ImportError as e:
@@ -220,11 +202,9 @@ class LLMExtractor:
             raise OCRExtractionError(f"LLM extraction request failed: {e}") from e
 
     def _heuristic_extract(self, text: str, schema: type[T]) -> dict[str, Any]:
-        """Heuristic fallback extractor based on field names, colon key-values, and regex patterns."""
         extracted: dict[str, Any] = {}
         fields = schema.model_fields.keys()
 
-        # Parse key-values from text
         kv_map = {}
         for line in text.splitlines():
             if ":" in line:
@@ -236,7 +216,6 @@ class LLMExtractor:
             norm_field = re.sub(r"[^a-zA-Z0-9]", "", field_name.lower())
             if norm_field in kv_map:
                 val = kv_map[norm_field]
-                # Convert numbers if appropriate
                 if re.match(r"^-?\d+(\.\d+)?$", val):
                     try:
                         val = float(val) if "." in val else int(val)
@@ -248,7 +227,6 @@ class LLMExtractor:
 
     @staticmethod
     def _clean_json_string(content: str) -> str:
-        """Strip markdown code fence blocks (```json ... ```) if present."""
         content = content.strip()
         if content.startswith("```"):
             lines = content.splitlines()

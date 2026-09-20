@@ -65,3 +65,4 @@ cover/
 tmp/
 temp/
 *.log
+/crops/
