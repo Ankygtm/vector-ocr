@@ -66,3 +66,5 @@ tmp/
 temp/
 *.log
 /crops/
+/pilot_schema.json
+/ocr_result.json

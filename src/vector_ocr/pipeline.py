@@ -1,7 +1,9 @@
 """Main OCR Pipeline coordinating preprocessing, detection, OCR routing, layout parsing, and extraction."""
 
 import io
+import json
 import logging
+import time
 from pathlib import Path
 from typing import Any, TypeVar
 
@@ -17,7 +19,7 @@ from .ocr.base import OCREngine
 from .ocr.paddle import PaddleOCREngine
 from .ocr.router import OCRRouter
 from .preprocessing.image import ImagePreprocessor
-from .schemas.region import OCRRegion, ContentType
+from .schemas.region import OCRRegion
 from .schemas.result import OCRResult, PageResult
 
 logger = logging.getLogger(__name__)
@@ -27,14 +29,14 @@ T = TypeVar("T", bound=BaseModel)
 
 class OCRPipeline:
     def __init__(
-        self,
-        config: OCRConfig | None = None,
-        model: Any | None = None,
-        ocr_engine: OCREngine | None = None,
-        preprocessor: ImagePreprocessor | None = None,
-        detector: LayoutDetector | None = None,
-        layout_processor: LayoutProcessor | None = None,
-        extractor: LLMExtractor | Any | None = None,
+            self,
+            config: OCRConfig | None = None,
+            model: Any | None = None,
+            ocr_engine: OCREngine | None = None,
+            preprocessor: ImagePreprocessor | None = None,
+            detector: LayoutDetector | None = None,
+            layout_processor: LayoutProcessor | None = None,
+            extractor: LLMExtractor | Any | None = None,
     ) -> None:
         self.config = config or OCRConfig()
         self.preprocessor = preprocessor or ImagePreprocessor(config=self.config.preprocessing)
@@ -65,11 +67,11 @@ class OCRPipeline:
             return None
 
     def process(
-        self,
-        source: str | Path | bytes | io.BytesIO | Image.Image | list[Any],
-        schema: type[T] | str | list[str] | dict[str, Any] | None = None,
-        model: Any | None = None,
-        extractor: LLMExtractor | Any | None = None,
+            self,
+            source: str | Path | bytes | io.BytesIO | Image.Image | list[Any],
+            schema: type[T] | str | list[str] | dict[str, Any] | None = None,
+            model: Any | None = None,
+            extractor: LLMExtractor | Any | None = None,
     ) -> OCRResult:
         pages = self._load_pages(source)
         if not pages:
@@ -77,13 +79,18 @@ class OCRPipeline:
 
         page_results: list[PageResult] = []
 
+        start_time = time.perf_counter()
         for page_idx, raw_img in enumerate(pages, start=1):
             if self.config.enable_preprocessing:
                 processed_img = self.preprocessor.process(raw_img)
             else:
                 processed_img = raw_img
 
+            page_start = time.perf_counter()
             recognized_regions = self.router.route_and_recognize(processed_img)
+            recognition_time = time.perf_counter() - page_start
+            logger.info(f"Page {page_idx} recognition completed in {recognition_time:.2f}s")
+
             filtered_regions = [
                 r for r in recognized_regions if r.confidence >= self.config.confidence_threshold
             ]
@@ -92,44 +99,65 @@ class OCRPipeline:
                 regions=filtered_regions,
                 page_number=page_idx,
                 image_size=processed_img.size,
+                image=processed_img,
             )
+
             page_results.append(page_res)
-
         full_text = "\n\n".join(p.text for p in page_results if p.text)
+        total_time = time.perf_counter() - start_time
 
-        extracted_data = None
-        if schema is not None:
-            from .extraction.schema import load_schema
-
-            resolved_schema = load_schema(schema)
-            if resolved_schema is not None:
-                runner = self.extractor
-                if extractor is not None:
-                    if isinstance(extractor, LLMExtractor):
-                        runner = extractor
-                    elif callable(extractor):
-                        runner = LLMExtractor(custom_caller=extractor)
-                    else:
-                        runner = LLMExtractor(model=extractor, config=self.config.llm)
-                elif model is not None:
-                    runner = LLMExtractor(model=model, config=self.config.llm)
-
-                extracted_obj = runner.extract(full_text, schema=resolved_schema)
-                extracted_data = extracted_obj.model_dump()
-
-        return OCRResult(
+        result = OCRResult(
             document={
                 "page_count": len(page_results),
                 "status": "success",
             },
             pages=page_results,
             full_text=full_text,
-            extraction=extracted_data,
+            extraction=None,
             metadata={
                 "engine": self.engine.name if self.engine else "none",
                 "languages": self.config.languages,
+                "duration_seconds": round(total_time, 3),
             },
         )
+
+        runner = self.extractor
+        # print(extractor)
+        # if extractor is not None:
+        #     if isinstance(extractor, LLMExtractor):
+        #         runner = extractor
+        #     elif callable(extractor):
+        #         runner = LLMExtractor(custom_caller=extractor)
+        #     else:
+        #         runner = LLMExtractor(model=extractor, config=self.config.llm)
+        # elif model is not None:
+        #     runner = LLMExtractor(model=model, config=self.config.llm)
+        #
+        resolved_schema = None
+        if schema is not None:
+            from .extraction.schema import load_schema
+            resolved_schema = load_schema(schema)
+
+        extracted_obj = runner.extract(result, schema=resolved_schema)
+        if hasattr(extracted_obj, "model_dump"):
+            result.extraction = extracted_obj.model_dump()
+        elif isinstance(extracted_obj, dict):
+            result.extraction = extracted_obj
+        else:
+            result.extraction = extracted_obj
+        import json
+
+        with open("ocr_result.json", "w", encoding="utf-8") as f:
+            json.dump(
+                result.model_dump(
+                    by_alias=True,
+                    exclude_none=True,
+                ),
+                f,
+                indent=2,
+                ensure_ascii=False,
+            )
+        return result
 
     def _load_pages(self, source: str | Path | bytes | io.BytesIO | Image.Image | list[Any]) -> list[Image.Image]:
         if isinstance(source, list):

@@ -131,7 +131,6 @@ def main(args: list[str] | None = None) -> int:
 
     from vector_ocr.config import LLMConfig
     from vector_ocr.extraction import load_schema
-
     try:
         target_schema = load_schema(parsed_args.schema) if parsed_args.schema else None
     except Exception as e:

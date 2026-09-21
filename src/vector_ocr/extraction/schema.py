@@ -50,10 +50,25 @@ BUILTIN_SCHEMAS: dict[str, type[BaseModel]] = {
 
 
 def create_dynamic_schema(
-    fields: list[str] | dict[str, Any],
-    name: str = "DynamicDocumentSchema",
+        fields: list[str] | dict[str, Any],
+        name: str = "DynamicDocumentSchema",
 ) -> type[BaseModel]:
     from pydantic import create_model
+
+    type_mapping = {
+        "string": (str | None, None),
+        "str": (str | None, None),
+        "integer": (int | None, None),
+        "int": (int | None, None),
+        "number": (float | None, None),
+        "float": (float | None, None),
+        "boolean": (bool | None, None),
+        "bool": (bool | None, None),
+        "object": (dict[str, Any] | None, None),
+        "dict": (dict[str, Any] | None, None),
+        "array": (list[Any] | None, None),
+        "list": (list[Any] | None, None),
+    }
 
     field_defs: dict[str, Any] = {}
     if isinstance(fields, list):
@@ -64,8 +79,28 @@ def create_dynamic_schema(
     elif isinstance(fields, dict):
         if "properties" in fields and isinstance(fields["properties"], dict):
             for prop_name, prop_def in fields["properties"].items():
-                desc = prop_def.get("description", "") if isinstance(prop_def, dict) else ""
-                field_defs[prop_name] = (str | None, Field(default=None, description=desc))
+                clean_name = str(prop_name).strip()
+                if not clean_name:
+                    continue
+                desc = ""
+                field_type: Any = str | None
+                default_val: Any = None
+
+                if isinstance(prop_def, dict):
+                    desc = prop_def.get("description", "")
+                    raw_type = str(prop_def.get("type", "string")).lower()
+                    if raw_type in type_mapping:
+                        field_type = type_mapping[raw_type][0]
+                    if raw_type in ("object", "dict"):
+                        default_val = Field(default_factory=dict, description=desc or None)
+                    elif raw_type in ("array", "list"):
+                        default_val = Field(default_factory=list, description=desc or None)
+                    else:
+                        default_val = Field(default=None, description=desc or None)
+                else:
+                    default_val = Field(default=None, description=str(prop_def) if prop_def else None)
+
+                field_defs[clean_name] = (field_type, default_val)
         else:
             for field_name, desc in fields.items():
                 clean_name = str(field_name).strip().replace(" ", "_").lower()
@@ -82,7 +117,7 @@ def create_dynamic_schema(
 
 
 def load_schema(
-    schema_spec: str | type[BaseModel] | list[str] | dict[str, Any] | None,
+        schema_spec: str | type[BaseModel] | list[str] | dict[str, Any] | None,
 ) -> type[BaseModel] | None:
     if schema_spec is None:
         return None
@@ -102,12 +137,22 @@ def load_schema(
         import json
         from pathlib import Path
 
+        # 1. Inline JSON string: {"properties": ...} or [...]
+        if (cleaned.startswith("{") and cleaned.endswith("}")) or (cleaned.startswith("[") and cleaned.endswith("]")):
+            try:
+                data = json.loads(cleaned)
+                return create_dynamic_schema(data, name="InlineDocumentSchema")
+            except Exception:
+                pass
+
+        # 2. File path to JSON / YAML schema file
         path = Path(cleaned)
         if path.exists() and path.is_file():
             with open(path, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 return create_dynamic_schema(data, name=f"{path.stem.title()}Schema")
 
+        # 3. Python module path (e.g. 'my_pkg.module:CustomSchema')
         if ":" in cleaned and not cleaned.startswith("{"):
             mod_name, class_name = cleaned.split(":", 1)
             import importlib
@@ -117,6 +162,7 @@ def load_schema(
             if isinstance(target_cls, type) and issubclass(target_cls, BaseModel):
                 return target_cls
 
+        # 4. Comma-separated field names (e.g. 'candidate_name, candidate_role, license_no')
         fields = [f.strip() for f in cleaned.split(",") if f.strip()]
         if fields:
             return create_dynamic_schema(fields)

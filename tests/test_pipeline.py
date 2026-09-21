@@ -42,6 +42,8 @@ def test_pipeline_basic_process():
     assert len(result.pages) == 1
     assert "Receipt Total: 42.50" in result.full_text
     assert result.document["status"] == "success"
+    assert result.extraction is not None
+    assert result.extraction.get("Receipt Total") == "42.50"
 
 
 def test_pipeline_with_schema_extraction():

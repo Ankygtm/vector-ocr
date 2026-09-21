@@ -65,10 +65,10 @@ class ImagePreprocessor:
         if self.config.normalize_illumination:
             img = self.normalize_illumination(img)
 
-        if self.config.binarize:
-            img = self.binarize(img)
-        elif self.config.contrast_enhancement:
-            img = self.enhance_contrast(img)
+        # if self.config.binarize:
+        #     img = self.binarize(img)
+        # elif self.config.contrast_enhancement:
+        #     img = self.enhance_contrast(img)
 
         return img
 
@@ -114,9 +114,9 @@ class ImagePreprocessor:
                 border_touches = sum([touches_left, touches_top, touches_right, touches_bottom])
 
                 is_border = (
-                    box_area >= 0.6 * total_area
-                    or contour_area >= 0.4 * total_area
-                    or (border_touches >= 3 and box_area >= 0.3 * total_area)
+                        box_area >= 0.6 * total_area
+                        or contour_area >= 0.4 * total_area
+                        or (border_touches >= 3 and box_area >= 0.3 * total_area)
                 )
 
                 if is_border:
@@ -126,7 +126,6 @@ class ImagePreprocessor:
 
             if not boxes:
                 return image
-
 
             x1 = max(0, min(x for x, y, w, h in boxes) - padding)
             y1 = max(0, min(y for x, y, w, h in boxes) - padding)
