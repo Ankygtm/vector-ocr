@@ -49,6 +49,7 @@ def test_crop_region():
 
 def test_crop_text_region():
     from PIL import ImageDraw
+
     preprocessor = ImagePreprocessor()
 
     # Create image with a dark background/border and a white note in center with dark text
@@ -75,6 +76,7 @@ def test_normalize_illumination():
 
 def test_binarize():
     from PIL import ImageDraw
+
     preprocessor = ImagePreprocessor()
     img = Image.new("RGB", (200, 200), color="white")
     draw = ImageDraw.Draw(img)
@@ -85,6 +87,7 @@ def test_binarize():
 
 def test_full_preprocessing_pipeline():
     from PIL import ImageDraw
+
     preprocessor = ImagePreprocessor()
     img = Image.new("RGB", (300, 300), color="yellow")
     draw = ImageDraw.Draw(img)
@@ -92,5 +95,3 @@ def test_full_preprocessing_pipeline():
     processed = preprocessor.process(img)
     assert processed is not None
     assert processed.size[0] > 0 and processed.size[1] > 0
-
-

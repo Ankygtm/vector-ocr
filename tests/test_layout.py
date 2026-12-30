@@ -1,7 +1,7 @@
 """Test layout reconstruction, relative line grouping, column analysis, and tables."""
 
 from vector_ocr.layout import LayoutProcessor
-from vector_ocr.schemas import OCRRegion, RegionType
+from vector_ocr.schemas import OCRRegion
 
 
 def test_ocr_region_geometry_properties():
@@ -46,7 +46,12 @@ def test_group_lines_relative_geometry():
     lines = processor.group_lines([r6, r3, r1, r5, r4, r2])
 
     assert len(lines) == 2
-    assert [r.text for r in lines[0]] == ["Name of Candidate:", "BISHAL TIWARI", "License No:", "ATPL(A) 482"]
+    assert [r.text for r in lines[0]] == [
+        "Name of Candidate:",
+        "BISHAL TIWARI",
+        "License No:",
+        "ATPL(A) 482",
+    ]
     assert [r.text for r in lines[1]] == ["Aircraft Type:", "A320"]
 
 
@@ -225,7 +230,9 @@ def test_pilot_line_check_real_document():
         OCRRegion(text="Cockpit Preparation, Briefing", bbox=[128, 831, 326, 855]),
         OCRRegion(text="Start & Taxi", bbox=[128, 857, 212, 880]),
         OCRRegion(text="Take Off", bbox=[127, 881, 193, 905]),
-        OCRRegion(text="Climb (ability to use various climb techniques)", bbox=[129, 903, 435, 927]),
+        OCRRegion(
+            text="Climb (ability to use various climb techniques)", bbox=[129, 903, 435, 927]
+        ),
         # Merged assessment column across 4 rows (height 100)
         OCRRegion(text="SSSS", bbox=[886, 830, 927, 930]),
     ]
@@ -242,11 +249,11 @@ def test_pilot_line_check_real_document():
 
     # Flight operation rows
     flight_lines = [
-        " ".join(r.text for r in line)
-        for block in page_res.blocks
-        for line in block.lines
+        " ".join(r.text for r in line) for block in page_res.blocks for line in block.lines
     ]
-    cockpit_line = next((l for l in flight_lines if "Cockpit Preparation" in l), None)
+    cockpit_line = next(
+        (line_text for line_text in flight_lines if "Cockpit Preparation" in line_text), None
+    )
     assert cockpit_line is not None
     assert "2" in cockpit_line and "S" in cockpit_line
 

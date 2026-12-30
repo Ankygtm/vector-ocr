@@ -8,6 +8,7 @@ from pathlib import Path
 
 from . import __version__
 from .config import OCRConfig
+from .exceptions import OCRProcessingError
 from .pipeline import OCRPipeline
 
 
@@ -29,24 +30,18 @@ examples:
   # Output full structured JSON (bounding boxes, reading order, key-values)
   vector-ocr document.png --json
 
-  # Extract structured data using built-in preset schemas ('invoice', 'receipt', 'id')
-  vector-ocr invoice.png --schema invoice --model gpt-4o-mini --json
+  # Specify OCR language and engine backend
+  vector-ocr document.png --lang en --engine auto
 
-  # Extract using arbitrary custom field names (on the fly)
-  vector-ocr prescription.png --schema "doctor, patient, diagnosis, dosage" --model gpt-4o-mini
-
-  # Extract using a local JSON schema file
-  vector-ocr contract.pdf --schema ./contract_schema.json --model bedrock/anthropic.claude-3-5-sonnet-20240620-v1:0
-
-  # Extract using a Python Pydantic class
-  vector-ocr form.png --schema "my_app.schemas:CustomFormSchema" --model gpt-4o-mini
+  # Enable verbose debug logging
+  vector-ocr document.png --verbose
 
   # Save output directly to a file
   vector-ocr document.png -o result.json --json
 """
     parser = argparse.ArgumentParser(
         prog="vector-ocr",
-        description="Vector OCR - Modular document OCR, layout understanding, and structured data extraction.",
+        description="Vector OCR - Modular document OCR and layout understanding pipeline.",
         epilog=epilog_text,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
@@ -80,23 +75,8 @@ examples:
     parser.add_argument(
         "--engine",
         default="auto",
-        choices=["auto", "paddle", "mock"],
+        choices=["auto", "paddle"],
         help="OCR recognition engine backend (default: 'auto')",
-    )
-    parser.add_argument(
-        "--schema",
-        help=(
-            "Target extraction schema: built-in preset ('invoice', 'receipt', 'id'), "
-            "path to .json schema file, python module path ('pkg.module:Class'), "
-            "or comma-separated fields ('doctor, patient, total')"
-        ),
-    )
-    parser.add_argument(
-        "--model",
-        help=(
-            "LLM model identifier for extraction "
-            "(e.g. 'gpt-4o-mini', 'bedrock/anthropic.claude-3-5-sonnet-20240620-v1:0', 'ollama/llama3.2')"
-        ),
     )
 
     return parser
@@ -129,28 +109,19 @@ def main(args: list[str] | None = None) -> int:
         print(f"Error: File not found: {doc_file}", file=sys.stderr)
         return 1
 
-    from vector_ocr.config import LLMConfig
-    from vector_ocr.extraction import load_schema
-    try:
-        target_schema = load_schema(parsed_args.schema) if parsed_args.schema else None
-    except Exception as e:
-        print(f"Error resolving schema: {e}", file=sys.stderr)
-        return 1
-
-    llm_config = LLMConfig(model=parsed_args.model) if parsed_args.model else LLMConfig()
-
     config = OCRConfig(
         languages=[parsed_args.lang],
         ocr_engine=parsed_args.engine,
-        enable_llm=bool(parsed_args.model),
-        llm=llm_config,
     )
     pipeline = OCRPipeline(config=config)
 
     try:
-        result = pipeline.process(file_path, schema=target_schema)
-    except Exception as e:
-        print(f"Error processing document: {e}", file=sys.stderr)
+        result = pipeline.process(file_path)
+    except OCRProcessingError as exc:
+        print(f"Error processing document: {exc}", file=sys.stderr)
+        return 1
+    except Exception as exc:
+        print(f"Unexpected error processing document: {exc}", file=sys.stderr)
         return 1
 
     if parsed_args.json:

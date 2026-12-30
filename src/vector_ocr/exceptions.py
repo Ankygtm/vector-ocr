@@ -21,7 +21,11 @@ class OCRConfigurationError(OCRException):
 
 
 class OCRExtractionError(OCRException):
-    """Raised when LLM/document semantic extraction fails."""
+    """Raised when document semantic extraction fails."""
+
+
+class OCRPostProcessingError(OCRException):
+    """Raised when an injected post-processing callback fails."""
 
 
 class OCRValidationError(OCRException):

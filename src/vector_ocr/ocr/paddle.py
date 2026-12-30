@@ -2,6 +2,7 @@
 
 import logging
 from typing import Any
+
 from PIL import Image
 
 from vector_ocr.exceptions import OCRModelError
@@ -41,7 +42,9 @@ class PaddleOCREngine(OCREngine):
 
                 if hasattr(paddle, "set_flags"):
                     try:
-                        paddle.set_flags({"FLAGS_enable_pir_api": 0, "FLAGS_enable_pir_in_executor": 0})
+                        paddle.set_flags(
+                            {"FLAGS_enable_pir_api": 0, "FLAGS_enable_pir_in_executor": 0}
+                        )
                     except Exception:
                         pass
             except Exception:
@@ -57,7 +60,9 @@ class PaddleOCREngine(OCREngine):
                     **self.paddle_kwargs,
                 }
                 try:
-                    self._engine = PaddleOCR(use_textline_orientation=self.use_angle_cls, **init_kwargs)
+                    self._engine = PaddleOCR(
+                        use_textline_orientation=self.use_angle_cls, **init_kwargs
+                    )
                 except (TypeError, ValueError):
                     self._engine = PaddleOCR(use_angle_cls=self.use_angle_cls, **init_kwargs)
             except ImportError as e:
@@ -95,7 +100,9 @@ class PaddleOCREngine(OCREngine):
         if page_result is None:
             return ocr_regions
 
-        if isinstance(page_result, dict) and ("rec_texts" in page_result or "dt_polys" in page_result):
+        if isinstance(page_result, dict) and (
+            "rec_texts" in page_result or "dt_polys" in page_result
+        ):
             texts = page_result.get("rec_texts") or []
             scores = page_result.get("rec_scores") or [1.0] * len(texts)
             polys = page_result.get("rec_polys") or page_result.get("dt_polys") or []
@@ -112,7 +119,9 @@ class PaddleOCREngine(OCREngine):
                 if i < len(polys) and polys[i] is not None:
                     poly_item = polys[i]
                     try:
-                        p_list = poly_item.tolist() if hasattr(poly_item, "tolist") else list(poly_item)
+                        p_list = (
+                            poly_item.tolist() if hasattr(poly_item, "tolist") else list(poly_item)
+                        )
                         x_coords = [int(p[0]) for p in p_list]
                         y_coords = [int(p[1]) for p in p_list]
                         bbox = [min(x_coords), min(y_coords), max(x_coords), max(y_coords)]
@@ -122,7 +131,9 @@ class PaddleOCREngine(OCREngine):
                 elif boxes is not None and i < len(boxes):
                     box_item = boxes[i]
                     try:
-                        b_list = box_item.tolist() if hasattr(box_item, "tolist") else list(box_item)
+                        b_list = (
+                            box_item.tolist() if hasattr(box_item, "tolist") else list(box_item)
+                        )
                         if len(b_list) == 4:
                             bbox = [int(b_list[0]), int(b_list[1]), int(b_list[2]), int(b_list[3])]
                             polygon = [
@@ -166,7 +177,11 @@ class PaddleOCREngine(OCREngine):
                 elif isinstance(item, (list, tuple)):
                     if len(item) == 0:
                         continue
-                    if len(item) == 2 and isinstance(item[0], str) and isinstance(item[1], (int, float)):
+                    if (
+                        len(item) == 2
+                        and isinstance(item[0], str)
+                        and isinstance(item[1], (int, float))
+                    ):
                         text = item[0]
                         confidence = float(item[1])
                     else:

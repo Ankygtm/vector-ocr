@@ -85,10 +85,6 @@ class LayoutProcessor:
         median_h = sorted(heights)[len(heights) // 2] if heights else 20
 
         normalized: list[OCRRegion] = []
-        non_vertical = [
-            r for r in regions
-            if not (r.height >= 2.2 * median_h and len(r.text.strip()) >= 2 and r.height >= 1.4 * r.width)
-        ]
 
         for r in regions:
             text = r.text.strip()
@@ -157,8 +153,13 @@ class LayoutProcessor:
             sec_y2 = next_banner_y
 
             sec_desc = [
-                r for r in adjusted_regions
-                if 120 <= r.x1 < 800 and sec_y1 <= r.cy < sec_y2 and not r.text.strip().startswith(("Date", "OM", "Revision", "D/C", "FLIGHT DOCUMENTATION", "FLIGHT OPERATION"))
+                r
+                for r in adjusted_regions
+                if 120 <= r.x1 < 800
+                and sec_y1 <= r.cy < sec_y2
+                and not r.text.strip().startswith(
+                    ("Date", "OM", "Revision", "D/C", "FLIGHT DOCUMENTATION", "FLIGHT OPERATION")
+                )
             ]
             sec_row_centers: list[float] = []
             if sec_desc:
@@ -167,8 +168,11 @@ class LayoutProcessor:
                         sec_row_centers.append(d.cy)
 
             sec_assess = [
-                r for r in adjusted_regions
-                if r.x1 >= 850 and (sec_y1 - 10) <= r.cy < sec_y2 and not r.text.strip().startswith("Page")
+                r
+                for r in adjusted_regions
+                if r.x1 >= 850
+                and (sec_y1 - 10) <= r.cy < sec_y2
+                and not r.text.strip().startswith("Page")
             ]
             sec_assess.sort(key=lambda x: x.cy)
 
@@ -176,7 +180,12 @@ class LayoutProcessor:
                 for idx, a_reg in enumerate(sec_assess):
                     target_cy = sec_row_centers[idx]
                     h_half = a_reg.height // 2 if a_reg.height > 0 else median_h // 2
-                    a_reg.bbox = [a_reg.x1, int(target_cy - h_half), a_reg.x2, int(target_cy + h_half)]
+                    a_reg.bbox = [
+                        a_reg.x1,
+                        int(target_cy - h_half),
+                        a_reg.x2,
+                        int(target_cy + h_half),
+                    ]
 
         return adjusted_regions
 
@@ -204,8 +213,12 @@ class LayoutProcessor:
                 if has_collision:
                     continue
 
-                avg_h = sum(reg.height for reg in line_data["regions"]) / float(len(line_data["regions"]))
-                avg_cy = sum(reg.cy for reg in line_data["regions"]) / float(len(line_data["regions"]))
+                avg_h = sum(reg.height for reg in line_data["regions"]) / float(
+                    len(line_data["regions"])
+                )
+                avg_cy = sum(reg.cy for reg in line_data["regions"]) / float(
+                    len(line_data["regions"])
+                )
 
                 overlap = max(0, min(r.y2, line_data["y2"]) - max(r.y1, line_data["y1"]))
                 min_h = max(1.0, min(h, avg_h))
@@ -230,16 +243,18 @@ class LayoutProcessor:
                 best_line["x2"] = max(best_line["x2"], r.x2)
                 best_line["y2"] = max(best_line["y2"], r.y2)
             else:
-                lines.append({
-                    "regions": [r],
-                    "x1": r.x1,
-                    "y1": r.y1,
-                    "x2": r.x2,
-                    "y2": r.y2,
-                })
+                lines.append(
+                    {
+                        "regions": [r],
+                        "x1": r.x1,
+                        "y1": r.y1,
+                        "x2": r.x2,
+                        "y2": r.y2,
+                    }
+                )
 
         output_lines: list[list[OCRRegion]] = []
-        for line_data in sorted(lines, key=lambda l: l["y1"]):
+        for line_data in sorted(lines, key=lambda line: line["y1"]):
             sorted_line_regions = sorted(line_data["regions"], key=lambda r: r.x1)
             output_lines.append(sorted_line_regions)
 
@@ -382,8 +397,12 @@ class LayoutProcessor:
                 if width_balance < 0.22:
                     continue
 
-                avg_left_len = sum(len(r.text.strip()) for r in left_regions) / float(len(left_regions))
-                avg_right_len = sum(len(r.text.strip()) for r in right_regions) / float(len(right_regions))
+                avg_left_len = sum(len(r.text.strip()) for r in left_regions) / float(
+                    len(left_regions)
+                )
+                avg_right_len = sum(len(r.text.strip()) for r in right_regions) / float(
+                    len(right_regions)
+                )
                 if avg_left_len < 3 or avg_right_len < 3:
                     continue
 
@@ -399,7 +418,9 @@ class LayoutProcessor:
                 if overlap_ratio < 0.3:
                     continue
 
-                line_balance = min(len(left_lines), len(right_lines)) / max(len(left_lines), len(right_lines))
+                line_balance = min(len(left_lines), len(right_lines)) / max(
+                    len(left_lines), len(right_lines)
+                )
                 score = (gap / total_w) + overlap_ratio + line_balance + width_balance
 
                 if score > best_score:
@@ -449,7 +470,9 @@ class LayoutProcessor:
 
         if len(lines) == 1 and len(lines[0]) == 1:
             txt = lines[0][0].text.strip()
-            if (txt.isupper() and len(txt) > 2) or (len(txt.split()) <= 5 and not txt.endswith(".")):
+            if (txt.isupper() and len(txt) > 2) or (
+                len(txt.split()) <= 5 and not txt.endswith(".")
+            ):
                 block_type = RegionType.HEADER
         elif len(lines) >= 2 and all(
             re.match(r"^(\d+[\.\)]|[-•*▪▫]|\([a-zA-Z0-9]+\))\s+", line[0].text.strip())
@@ -495,7 +518,13 @@ class LayoutProcessor:
                 if (
                     (txt.isupper() or "/" in txt)
                     and len(table_lines) >= 1
-                    and any(any(c.text.strip().isdigit() and 1 <= int(c.text.strip()) <= 50 for c in prev_l) for prev_l in table_lines)
+                    and any(
+                        any(
+                            c.text.strip().isdigit() and 1 <= int(c.text.strip()) <= 50
+                            for c in prev_l
+                        )
+                        for prev_l in table_lines
+                    )
                 ):
                     # Continue table block across section banner
                     pass
@@ -544,18 +573,21 @@ class LayoutProcessor:
         valid_row_idx = 0
 
         for line in lines:
-            matching_count = sum(1 for cx in col_clusters if any(abs(r.x1 - cx) <= 20 for r in line))
+            matching_count = sum(
+                1 for cx in col_clusters if any(abs(r.x1 - cx) <= 20 for r in line)
+            )
             if matching_count == 0:
                 continue
 
             row_cells = []
             for c_idx, col_x in enumerate(col_clusters):
-                next_col_x = col_clusters[c_idx + 1] if c_idx + 1 < len(col_clusters) else float("inf")
-                cell_regions = [
-                    r for r in line
-                    if (r.x1 >= col_x - 15 and r.x1 < next_col_x - 15)
-                ]
-                cell_text = " ".join(r.text.strip() for r in sorted(cell_regions, key=lambda r: r.x1))
+                next_col_x = (
+                    col_clusters[c_idx + 1] if c_idx + 1 < len(col_clusters) else float("inf")
+                )
+                cell_regions = [r for r in line if (r.x1 >= col_x - 15 and r.x1 < next_col_x - 15)]
+                cell_text = " ".join(
+                    r.text.strip() for r in sorted(cell_regions, key=lambda r: r.x1)
+                )
                 if cell_regions:
                     cell_bbox = [
                         min(r.x1 for r in cell_regions),
@@ -571,12 +603,14 @@ class LayoutProcessor:
                         max(r.y2 for r in line),
                     ]
 
-                row_cells.append({
-                    "text": cell_text,
-                    "bbox": cell_bbox,
-                    "row_idx": valid_row_idx,
-                    "col_idx": c_idx,
-                })
+                row_cells.append(
+                    {
+                        "text": cell_text,
+                        "bbox": cell_bbox,
+                        "row_idx": valid_row_idx,
+                        "col_idx": c_idx,
+                    }
+                )
             table_rows.append({"cells": row_cells})
             valid_row_idx += 1
 
@@ -584,8 +618,7 @@ class LayoutProcessor:
             return None
 
         all_table_regions = [
-            r for line in lines for r in line
-            if any(abs(r.x1 - cx) <= 20 for cx in col_clusters)
+            r for line in lines for r in line if any(abs(r.x1 - cx) <= 20 for cx in col_clusters)
         ]
         table_bbox = [
             min(r.x1 for r in all_table_regions),
@@ -633,7 +666,9 @@ class LayoutProcessor:
                             elif line_idx + 1 < len(lines):
                                 next_line = lines[line_idx + 1]
                                 for below_r in next_line:
-                                    if abs(below_r.x1 - r.x1) <= 60 or (below_r.x1 >= r.x1 - 20 and below_r.x1 <= r.x2 + 40):
+                                    if abs(below_r.x1 - r.x1) <= 60 or (
+                                        below_r.x1 >= r.x1 - 20 and below_r.x1 <= r.x2 + 40
+                                    ):
                                         if (below_r.y1 - r.y2) <= 2.2 * max(r.height, 15):
                                             kv_pairs[k] = below_r.text.strip()
                                             break
@@ -646,13 +681,17 @@ class LayoutProcessor:
                             elif line_idx + 1 < len(lines):
                                 next_line = lines[line_idx + 1]
                                 for below_r in next_line:
-                                    if abs(below_r.x1 - r.x1) <= 60 or (below_r.x1 >= r.x1 - 20 and below_r.x1 <= r.x2 + 40):
+                                    if abs(below_r.x1 - r.x1) <= 60 or (
+                                        below_r.x1 >= r.x1 - 20 and below_r.x1 <= r.x2 + 40
+                                    ):
                                         if (below_r.y1 - r.y2) <= 2.2 * max(r.height, 15):
                                             kv_pairs[k] = below_r.text.strip()
                                             break
                         elif i + 1 < len(line):
                             next_r = line[i + 1]
-                            if self._is_potential_label(text) and not self._is_potential_label(next_r.text):
+                            if self._is_potential_label(text) and not self._is_potential_label(
+                                next_r.text
+                            ):
                                 h = max(r.height, 10)
                                 if (next_r.x1 - r.x2) <= 3 * h:
                                     kv_pairs[text] = next_r.text.strip()
@@ -662,9 +701,26 @@ class LayoutProcessor:
     def _is_potential_label(self, text: str) -> bool:
         norm = text.lower().strip()
         common_labels = {
-            "name", "customer", "date", "due date", "total", "subtotal", "tax", "vat",
-            "invoice", "invoice no", "invoice number", "receipt", "phone", "email",
-            "address", "patient", "doctor", "license no", "id number", "signature",
+            "name",
+            "customer",
+            "date",
+            "due date",
+            "total",
+            "subtotal",
+            "tax",
+            "vat",
+            "invoice",
+            "invoice no",
+            "invoice number",
+            "receipt",
+            "phone",
+            "email",
+            "address",
+            "patient",
+            "doctor",
+            "license no",
+            "id number",
+            "signature",
         }
         return norm in common_labels or norm.endswith(":") or norm.endswith("#")
 
@@ -727,7 +783,14 @@ class LayoutProcessor:
             tok = tok.strip()
             if tok in {"☑", "☒", "✓", "✔", "■", "◾", "🗹"}:
                 return True
-            if any(c in tok for c in "xXvV✓√•*+#1yY") and tok not in {"[]", "[ ]", "[_]", "()", "( )", "(_)"}:
+            if any(c in tok for c in "xXvV✓√•*+#1yY") and tok not in {
+                "[]",
+                "[ ]",
+                "[_]",
+                "()",
+                "( )",
+                "(_)",
+            }:
                 return True
             return False
 
@@ -748,7 +811,9 @@ class LayoutProcessor:
                 import numpy as np
 
                 _, binary = cv2.threshold(gray_img, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
-                contours, hierarchy = cv2.findContours(binary, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
+                contours, hierarchy = cv2.findContours(
+                    binary, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE
+                )
 
                 min_w = max(14, int(w_img * 0.012))
                 max_w = max(50, int(w_img * 0.045))
@@ -793,14 +858,16 @@ class LayoutProcessor:
                     if fill > 0.65:
                         continue
 
-                    is_checked = (fill >= 0.07)
-                    detected_boxes.append({
-                        "bbox": [x, y, x + w, y + h],
-                        "w": w,
-                        "h": h,
-                        "fill": fill,
-                        "checked": is_checked,
-                    })
+                    is_checked = fill >= 0.07
+                    detected_boxes.append(
+                        {
+                            "bbox": [x, y, x + w, y + h],
+                            "w": w,
+                            "h": h,
+                            "fill": fill,
+                            "checked": is_checked,
+                        }
+                    )
 
                 # Deduplicate spatial overlaps
                 unique_boxes = []
@@ -809,11 +876,16 @@ class LayoutProcessor:
                     overlap = False
                     for ub in unique_boxes:
                         ux1, uy1, ux2, uy2 = ub["bbox"]
-                        ix1 = max(x1, ux1); iy1 = max(y1, uy1)
-                        ix2 = min(x2, ux2); iy2 = min(y2, uy2)
+                        ix1 = max(x1, ux1)
+                        iy1 = max(y1, uy1)
+                        ix2 = min(x2, ux2)
+                        iy2 = min(y2, uy2)
                         if ix1 < ix2 and iy1 < iy2:
                             inter = (ix2 - ix1) * (iy2 - iy1)
-                            if inter / float(min((x2 - x1) * (y2 - y1), (ux2 - ux1) * (uy2 - uy1))) > 0.35:
+                            if (
+                                inter / float(min((x2 - x1) * (y2 - y1), (ux2 - ux1) * (uy2 - uy1)))
+                                > 0.35
+                            ):
                                 overlap = True
                                 break
                     if not overlap:
@@ -822,7 +894,6 @@ class LayoutProcessor:
                 # Spatial Association with closest OCR label
                 for ub in unique_boxes:
                     bx1, by1, bx2, by2 = ub["bbox"]
-                    bcx = (bx1 + bx2) / 2.0
                     bcy = (by1 + by2) / 2.0
 
                     best_label = ""
@@ -854,12 +925,28 @@ class LayoutProcessor:
                         best_label = best_label.split(":", 1)[-1].strip()
 
                     skip_headers = {
-                        "form", "om-d", "page", "pilot line check", "date", "buddha air",
-                        "revision", "details", "route", "time", "sector", "crm", "misc",
-                        "syllabus", "sssss5ss", "sssn", "na",
+                        "form",
+                        "om-d",
+                        "page",
+                        "pilot line check",
+                        "date",
+                        "buddha air",
+                        "revision",
+                        "details",
+                        "route",
+                        "time",
+                        "sector",
+                        "crm",
+                        "misc",
+                        "syllabus",
+                        "sssss5ss",
+                        "sssn",
+                        "na",
                     }
                     norm_lbl = best_label.lower().strip()
-                    if norm_lbl in skip_headers or any(sh in norm_lbl for sh in ["issue 03", "revision 12", "om-d/c/03", "d/c/03"]):
+                    if norm_lbl in skip_headers or any(
+                        sh in norm_lbl for sh in ["issue 03", "revision 12", "om-d/c/03", "d/c/03"]
+                    ):
                         continue
                     if norm_lbl.isdigit() or "☐" in best_label or "□" in best_label:
                         continue
@@ -898,7 +985,9 @@ class LayoutProcessor:
                             label = prev_r.text.strip()
 
                     if label:
-                        chk_state = is_checked_token(text) or is_token_marked_by_pen(r, 0, len(text))
+                        chk_state = is_checked_token(text) or is_token_marked_by_pen(
+                            r, 0, len(text)
+                        )
                         cleaned_lbl = clean_label(label) or label
                         checkboxes.append(
                             CheckboxItem(
@@ -919,7 +1008,7 @@ class LayoutProcessor:
                 chunks = []
                 last_end = 0
                 for m in matches:
-                    chunks.append(text[last_end:m.start()].strip())
+                    chunks.append(text[last_end : m.start()].strip())
                     last_end = m.end()
                 chunks.append(text[last_end:].strip())
 
@@ -931,8 +1020,9 @@ class LayoutProcessor:
                     m_start = m.start()
                     m_end = m.end()
                     tok_x1 = max(0, int(rx1 + m_start * char_w - 4))
-                    tok_x2 = min(w_img if gray_img is not None else rx2, int(rx1 + m_end * char_w + 10))
-                    is_chk = is_checked_token(m.group(0)) or is_token_marked_by_pen(r, m_start, m_end)
+                    is_chk = is_checked_token(m.group(0)) or is_token_marked_by_pen(
+                        r, m_start, m_end
+                    )
 
                     # Option before the box
                     if k < len(chunks) and chunks[k]:
@@ -944,7 +1034,9 @@ class LayoutProcessor:
                                 opt_crop = gray_img[ry1:ry2, opt_x1:tok_x1]
                                 if opt_crop.size > 0:
                                     bg_col = np.median(opt_crop)
-                                    opt_fill = np.count_nonzero(opt_crop < (bg_col - 28)) / float(opt_crop.size)
+                                    opt_fill = np.count_nonzero(opt_crop < (bg_col - 28)) / float(
+                                        opt_crop.size
+                                    )
                                     opt_chk = (opt_fill >= 0.06) or is_chk
                             checkboxes.append(
                                 CheckboxItem(
@@ -988,4 +1080,3 @@ class LayoutProcessor:
             return []
         page_res = self.process_page(regions, image_size=image_size)
         return page_res.regions
-

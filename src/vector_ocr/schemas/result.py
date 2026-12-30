@@ -1,6 +1,7 @@
 """Schemas for full document OCR results."""
 
 from typing import Any
+
 from pydantic import BaseModel, Field
 
 from vector_ocr.schemas.region import CheckboxItem, LayoutBlock, OCRRegion
@@ -18,7 +19,9 @@ class PageResult(BaseModel):
         default_factory=list,
         description="Structured logical visual blocks",
     )
-    text: str = Field(default="", description="Aggregated full text of the page in natural reading order")
+    text: str = Field(
+        default="", description="Aggregated full text of the page in natural reading order"
+    )
     tables: list[dict[str, Any]] = Field(
         default_factory=list,
         description="Extracted table structures (rows, columns, headers)",
@@ -49,7 +52,7 @@ class OCRResult(BaseModel):
     )
     extraction: dict[str, Any] | None = Field(
         default=None,
-        description="Schema-validated or LLM-extracted structured data",
+        description="Optional structured data populated by downstream consumers or deterministic extractors",
     )
     metadata: dict[str, Any] = Field(
         default_factory=dict,

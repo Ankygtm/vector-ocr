@@ -1,9 +1,10 @@
-"""Example demonstrating schema-driven extraction with Pydantic."""
+"""Example demonstrating schema-driven extraction with HeuristicExtractor."""
 
 from PIL import Image
 from pydantic import BaseModel, Field
 
 from vector_ocr import OCRConfig, OCRPipeline
+from vector_ocr.extraction import HeuristicExtractor
 from vector_ocr.ocr.base import OCREngine
 from vector_ocr.schemas import OCRRegion
 
@@ -13,7 +14,9 @@ class CustomExampleEngine(OCREngine):
     def name(self) -> str:
         return "example_engine"
 
-    def recognize(self, image: Image.Image, regions: list[OCRRegion] | None = None) -> list[OCRRegion]:
+    def recognize(
+        self, image: Image.Image, regions: list[OCRRegion] | None = None
+    ) -> list[OCRRegion]:
         text = (
             "doctor_name: Dr. Smith\n"
             "patient_name: Jane Doe\n"
@@ -32,18 +35,22 @@ class MedicalPrescription(BaseModel):
     dosage: str | None = Field(default=None, description="Prescribed dosage")
 
 
-def main():
+def main() -> None:
     config = OCRConfig(
         enable_preprocessing=True,
         enable_layout=True,
     )
 
-    pipeline = OCRPipeline(config=config, ocr_engine=CustomExampleEngine())
+    pipeline = OCRPipeline(
+        config=config,
+        ocr_engine=CustomExampleEngine(),
+        post_processor=HeuristicExtractor(schema=MedicalPrescription),
+    )
     dummy_img = Image.new("RGB", (400, 300), color="white")
-    result = pipeline.process(dummy_img, schema=MedicalPrescription)
+    prescription = pipeline.process(dummy_img)
 
     print("--- Extracted Structured Schema ---")
-    print(result.extraction)
+    print(prescription)
 
 
 if __name__ == "__main__":

@@ -16,7 +16,9 @@ class DummyOCREngine(OCREngine):
     def name(self) -> str:
         return "dummy"
 
-    def recognize(self, image: Image.Image, regions: list[OCRRegion] | None = None) -> list[OCRRegion]:
+    def recognize(
+        self, image: Image.Image, regions: list[OCRRegion] | None = None
+    ) -> list[OCRRegion]:
         return [
             OCRRegion(
                 text=self._text,

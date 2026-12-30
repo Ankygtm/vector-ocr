@@ -1,6 +1,7 @@
 """Quickstart example demonstrating basic OCR pipeline usage."""
 
 from PIL import Image, ImageDraw
+
 from vector_ocr import OCRConfig, OCRPipeline
 
 
@@ -13,7 +14,7 @@ def create_sample_image() -> Image.Image:
     return img
 
 
-def main():
+def main() -> None:
     config = OCRConfig(
         languages=["en"],
         enable_preprocessing=True,

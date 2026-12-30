@@ -1,81 +1,72 @@
-"""Main OCR Pipeline coordinating preprocessing, detection, OCR routing, layout parsing, and extraction."""
+"""Main OCR Pipeline coordinating preprocessing, detection, OCR routing, layout parsing, and optional post-processing."""
 
+import asyncio
+import inspect
 import io
-import json
 import logging
 import time
 from pathlib import Path
-from typing import Any, TypeVar
+from typing import Any
 
 from PIL import Image
-from pydantic import BaseModel
 
 from .config import OCRConfig
 from .detection.layout import LayoutDetector
-from .exceptions import OCRProcessingError
-from .extraction.extractor import LLMExtractor
+from .exceptions import OCRPostProcessingError, OCRProcessingError
 from .layout.processor import LayoutProcessor
 from .ocr.base import OCREngine
 from .ocr.paddle import PaddleOCREngine
 from .ocr.router import OCRRouter
+from .postprocessing import PostProcessorCallable, validate_post_processor
 from .preprocessing.image import ImagePreprocessor
-from .schemas.region import OCRRegion
 from .schemas.result import OCRResult, PageResult
 
 logger = logging.getLogger(__name__)
 
-T = TypeVar("T", bound=BaseModel)
-
 
 class OCRPipeline:
     def __init__(
-            self,
-            config: OCRConfig | None = None,
-            model: Any | None = None,
-            ocr_engine: OCREngine | None = None,
-            preprocessor: ImagePreprocessor | None = None,
-            detector: LayoutDetector | None = None,
-            layout_processor: LayoutProcessor | None = None,
-            extractor: LLMExtractor | Any | None = None,
+        self,
+        config: OCRConfig | None = None,
+        ocr_engine: OCREngine | None = None,
+        preprocessor: ImagePreprocessor | None = None,
+        detector: LayoutDetector | None = None,
+        layout_processor: LayoutProcessor | None = None,
+        post_processor: PostProcessorCallable | None = None,
     ) -> None:
+        validate_post_processor(post_processor)
         self.config = config or OCRConfig()
         self.preprocessor = preprocessor or ImagePreprocessor(config=self.config.preprocessing)
         self.detector = detector or LayoutDetector(use_structure_model=self.config.enable_layout)
         self.layout_processor = layout_processor or LayoutProcessor()
+        self.post_processor = post_processor
 
-        if extractor is not None:
-            if isinstance(extractor, LLMExtractor):
-                self.extractor = extractor
-            elif callable(extractor):
-                self.extractor = LLMExtractor(custom_caller=extractor)
-            else:
-                self.extractor = LLMExtractor(model=extractor, config=self.config.llm)
-        elif model is not None:
-            self.extractor = LLMExtractor(model=model, config=self.config.llm)
-        else:
-            self.extractor = LLMExtractor(config=self.config.llm)
+        self.engine = ocr_engine or self._create_default_engine()
+        self.router = OCRRouter(engine=self.engine) if self.engine is not None else None
 
-        self.engine = ocr_engine or self.engine()
-        self.router = OCRRouter(engine=self.engine)
-
-    def engine(self) -> OCREngine | None:
+    def _create_default_engine(self) -> OCREngine | None:
         try:
             import paddleocr  # noqa: F401
+
             return PaddleOCREngine(lang=self.config.languages[0] if self.config.languages else "en")
         except ImportError:
             logger.debug("PaddleOCR not installed, using default.")
             return None
 
-    def process(
-            self,
-            source: str | Path | bytes | io.BytesIO | Image.Image | list[Any],
-            schema: type[T] | str | list[str] | dict[str, Any] | None = None,
-            model: Any | None = None,
-            extractor: LLMExtractor | Any | None = None,
+    def extract(
+        self,
+        source: str | Path | bytes | io.BytesIO | Image.Image | list[Any],
     ) -> OCRResult:
+        """Run preprocessing, OCR recognition, and layout reconstruction without post-processing."""
         pages = self._load_pages(source)
         if not pages:
             raise OCRProcessingError("No readable pages found in input source.")
+
+        if self.engine is None or self.router is None:
+            raise OCRProcessingError(
+                "No OCR engine configured. Pass `ocr_engine` or install PaddleOCR with "
+                "`pip install 'vector-ocr[paddle]'`."
+            )
 
         page_results: list[PageResult] = []
 
@@ -103,10 +94,11 @@ class OCRPipeline:
             )
 
             page_results.append(page_res)
+
         full_text = "\n\n".join(p.text for p in page_results if p.text)
         total_time = time.perf_counter() - start_time
 
-        result = OCRResult(
+        return OCRResult(
             document={
                 "page_count": len(page_results),
                 "status": "success",
@@ -115,51 +107,86 @@ class OCRPipeline:
             full_text=full_text,
             extraction=None,
             metadata={
-                "engine": self.engine.name if self.engine else "none",
+                "engine": self.engine.name,
                 "languages": self.config.languages,
                 "duration_seconds": round(total_time, 3),
             },
         )
 
-        runner = self.extractor
-        # print(extractor)
-        # if extractor is not None:
-        #     if isinstance(extractor, LLMExtractor):
-        #         runner = extractor
-        #     elif callable(extractor):
-        #         runner = LLMExtractor(custom_caller=extractor)
-        #     else:
-        #         runner = LLMExtractor(model=extractor, config=self.config.llm)
-        # elif model is not None:
-        #     runner = LLMExtractor(model=model, config=self.config.llm)
-        #
-        resolved_schema = None
-        if schema is not None:
-            from .extraction.schema import load_schema
-            resolved_schema = load_schema(schema)
+    def process(
+        self,
+        source: str | Path | bytes | io.BytesIO | Image.Image | list[Any],
+        *,
+        post_processor: PostProcessorCallable | None = None,
+    ) -> Any:
+        """Run OCR extraction and optionally pass the result to a synchronous post-processor."""
+        if post_processor is not None:
+            validate_post_processor(post_processor)
+        callback = post_processor if post_processor is not None else self.post_processor
 
-        extracted_obj = runner.extract(result, schema=resolved_schema)
-        if hasattr(extracted_obj, "model_dump"):
-            result.extraction = extracted_obj.model_dump()
-        elif isinstance(extracted_obj, dict):
-            result.extraction = extracted_obj
-        else:
-            result.extraction = extracted_obj
-        import json
+        ocr_result = self.extract(source)
+        if callback is None:
+            return ocr_result
 
-        with open("ocr_result.json", "w", encoding="utf-8") as f:
-            json.dump(
-                result.model_dump(
-                    by_alias=True,
-                    exclude_none=True,
-                ),
-                f,
-                indent=2,
-                ensure_ascii=False,
+        if inspect.iscoroutinefunction(callback):
+            raise OCRPostProcessingError(
+                "Async post-processor cannot be used with synchronous `process()`. "
+                "Use `await pipeline.aprocess(...)` instead.",
+                details={"cause_type": "TypeError"},
             )
-        return result
 
-    def _load_pages(self, source: str | Path | bytes | io.BytesIO | Image.Image | list[Any]) -> list[Image.Image]:
+        try:
+            output = callback(ocr_result)
+            if inspect.isawaitable(output):
+                if inspect.iscoroutine(output):
+                    output.close()
+                raise OCRPostProcessingError(
+                    "Post-processor returned an awaitable in synchronous `process()`. "
+                    "Use `await pipeline.aprocess(...)` instead.",
+                    details={"cause_type": "TypeError"},
+                )
+        except OCRPostProcessingError:
+            raise
+        except Exception as exc:
+            raise OCRPostProcessingError(
+                f"Post-processing callback failed: {exc}",
+                details={"cause_type": type(exc).__name__},
+            ) from exc
+
+        return output
+
+    async def aprocess(
+        self,
+        source: str | Path | bytes | io.BytesIO | Image.Image | list[Any],
+        *,
+        post_processor: PostProcessorCallable | None = None,
+    ) -> Any:
+        """Run OCR extraction off the event loop and invoke an optional sync or async post-processor."""
+        if post_processor is not None:
+            validate_post_processor(post_processor)
+        callback = post_processor if post_processor is not None else self.post_processor
+
+        ocr_result = await asyncio.to_thread(self.extract, source)
+        if callback is None:
+            return ocr_result
+
+        try:
+            output = callback(ocr_result)
+            if inspect.isawaitable(output):
+                output = await output
+        except OCRPostProcessingError:
+            raise
+        except Exception as exc:
+            raise OCRPostProcessingError(
+                f"Post-processing callback failed: {exc}",
+                details={"cause_type": type(exc).__name__},
+            ) from exc
+
+        return output
+
+    def _load_pages(
+        self, source: str | Path | bytes | io.BytesIO | Image.Image | list[Any]
+    ) -> list[Image.Image]:
         if isinstance(source, list):
             return [self.preprocessor.load_image(item) for item in source]
 

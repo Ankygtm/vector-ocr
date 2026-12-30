@@ -19,7 +19,9 @@ class ImagePreprocessor:
     def __init__(self, config: PreprocessingConfig | None = None) -> None:
         self.config = config or PreprocessingConfig()
 
-    def load_image(self, source: str | Path | bytes | io.BytesIO | Image.Image | Any) -> Image.Image:
+    def load_image(
+        self, source: str | Path | bytes | io.BytesIO | Image.Image | Any
+    ) -> Image.Image:
         try:
             if isinstance(source, Image.Image):
                 img = source.copy()
@@ -114,9 +116,9 @@ class ImagePreprocessor:
                 border_touches = sum([touches_left, touches_top, touches_right, touches_bottom])
 
                 is_border = (
-                        box_area >= 0.6 * total_area
-                        or contour_area >= 0.4 * total_area
-                        or (border_touches >= 3 and box_area >= 0.3 * total_area)
+                    box_area >= 0.6 * total_area
+                    or contour_area >= 0.4 * total_area
+                    or (border_touches >= 3 and box_area >= 0.3 * total_area)
                 )
 
                 if is_border:
@@ -199,7 +201,9 @@ class ImagePreprocessor:
             dilated_bg = cv2.dilate(np_img, np.ones((7, 7), np.uint8))
             bg = cv2.medianBlur(dilated_bg, 21)
             diff = 255 - cv2.absdiff(np_img, bg)
-            norm = cv2.normalize(diff, None, alpha=0, beta=255, norm_type=cv2.NORM_MINMAX, dtype=cv2.CV_8UC1)
+            norm = cv2.normalize(
+                diff, None, alpha=0, beta=255, norm_type=cv2.NORM_MINMAX, dtype=cv2.CV_8UC1
+            )
             return Image.fromarray(norm).convert("RGB")
         except Exception as e:
             logger.warning(f"Illumination normalization encountered error, skipping: {e}")

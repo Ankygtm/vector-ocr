@@ -1,0 +1,1885 @@
+{
+  "document": {
+    "page_count": 1,
+    "status": "success"
+  },
+  "pages": [
+    {
+      "page_number": 1,
+      "width": 1600,
+      "height": 1120,
+      "regions": [
+        {
+          "text": "Government of Nepal has issued this Citizenship Certificate with following details.",
+          "confidence": 0.9983256459236145,
+          "bbox": [
+            104,
+            12,
+            1229,
+            57
+          ],
+          "polygon": [
+            [
+              104,
+              12
+            ],
+            [
+              1229,
+              13
+            ],
+            [
+              1229,
+              57
+            ],
+            [
+              104,
+              56
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "Citizenship Certificate No.:",
+          "confidence": 0.9996636509895325,
+          "bbox": [
+            105,
+            62,
+            502,
+            99
+          ],
+          "polygon": [
+            [
+              105,
+              62
+            ],
+            [
+              502,
+              62
+            ],
+            [
+              502,
+              99
+            ],
+            [
+              105,
+              99
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "27-01-74-13302",
+          "confidence": 0.999994695186615,
+          "bbox": [
+            562,
+            62,
+            791,
+            97
+          ],
+          "polygon": [
+            [
+              562,
+              62
+            ],
+            [
+              791,
+              62
+            ],
+            [
+              791,
+              97
+            ],
+            [
+              562,
+              97
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "Sex: Male",
+          "confidence": 0.9929260611534119,
+          "bbox": [
+            1111,
+            62,
+            1256,
+            100
+          ],
+          "polygon": [
+            [
+              1111,
+              62
+            ],
+            [
+              1256,
+              62
+            ],
+            [
+              1256,
+              100
+            ],
+            [
+              1111,
+              100
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "Full Name.:",
+          "confidence": 0.9546069502830505,
+          "bbox": [
+            103,
+            105,
+            277,
+            143
+          ],
+          "polygon": [
+            [
+              103,
+              105
+            ],
+            [
+              277,
+              105
+            ],
+            [
+              277,
+              143
+            ],
+            [
+              103,
+              143
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "ANIKET GAUTAM",
+          "confidence": 0.9741505980491638,
+          "bbox": [
+            561,
+            106,
+            852,
+            142
+          ],
+          "polygon": [
+            [
+              561,
+              107
+            ],
+            [
+              852,
+              106
+            ],
+            [
+              852,
+              141
+            ],
+            [
+              561,
+              142
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "Date of Birth (AD):",
+          "confidence": 0.9961698651313782,
+          "bbox": [
+            100,
+            149,
+            387,
+            193
+          ],
+          "polygon": [
+            [
+              100,
+              149
+            ],
+            [
+              387,
+              152
+            ],
+            [
+              387,
+              193
+            ],
+            [
+              100,
+              190
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "Year:2000",
+          "confidence": 0.9999586939811707,
+          "bbox": [
+            560,
+            150,
+            713,
+            190
+          ],
+          "polygon": [
+            [
+              560,
+              152
+            ],
+            [
+              713,
+              150
+            ],
+            [
+              713,
+              188
+            ],
+            [
+              560,
+              190
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "Month:SEP",
+          "confidence": 0.9999592900276184,
+          "bbox": [
+            853,
+            151,
+            1021,
+            187
+          ],
+          "polygon": [
+            [
+              853,
+              153
+            ],
+            [
+              1021,
+              151
+            ],
+            [
+              1021,
+              185
+            ],
+            [
+              853,
+              187
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "Day:17",
+          "confidence": 0.9908357262611389,
+          "bbox": [
+            1106,
+            148,
+            1217,
+            192
+          ],
+          "polygon": [
+            [
+              1106,
+              148
+            ],
+            [
+              1217,
+              148
+            ],
+            [
+              1217,
+              192
+            ],
+            [
+              1106,
+              192
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "Birth Place:",
+          "confidence": 0.9998252987861633,
+          "bbox": [
+            102,
+            194,
+            279,
+            234
+          ],
+          "polygon": [
+            [
+              102,
+              194
+            ],
+            [
+              279,
+              196
+            ],
+            [
+              279,
+              234
+            ],
+            [
+              102,
+              232
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "District: Kathmandu",
+          "confidence": 0.9960625171661377,
+          "bbox": [
+            561,
+            197,
+            856,
+            234
+          ],
+          "polygon": [
+            [
+              561,
+              197
+            ],
+            [
+              856,
+              197
+            ],
+            [
+              856,
+              234
+            ],
+            [
+              561,
+              234
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "Metropolitan:Kathmandu",
+          "confidence": 0.997398316860199,
+          "bbox": [
+            561,
+            242,
+            944,
+            279
+          ],
+          "polygon": [
+            [
+              561,
+              242
+            ],
+            [
+              944,
+              242
+            ],
+            [
+              944,
+              279
+            ],
+            [
+              561,
+              279
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "Ward No.:6",
+          "confidence": 0.9811261296272278,
+          "bbox": [
+            1104,
+            241,
+            1286,
+            276
+          ],
+          "polygon": [
+            [
+              1104,
+              241
+            ],
+            [
+              1286,
+              241
+            ],
+            [
+              1286,
+              276
+            ],
+            [
+              1104,
+              276
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "Permanent Address:",
+          "confidence": 0.9995574951171875,
+          "bbox": [
+            101,
+            283,
+            398,
+            322
+          ],
+          "polygon": [
+            [
+              101,
+              283
+            ],
+            [
+              398,
+              285
+            ],
+            [
+              398,
+              322
+            ],
+            [
+              101,
+              320
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "District: Kathmandu",
+          "confidence": 0.9952992796897888,
+          "bbox": [
+            561,
+            285,
+            856,
+            322
+          ],
+          "polygon": [
+            [
+              561,
+              285
+            ],
+            [
+              856,
+              285
+            ],
+            [
+              856,
+              322
+            ],
+            [
+              561,
+              322
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "Metropolitan: Kathmandu",
+          "confidence": 0.9793616533279419,
+          "bbox": [
+            560,
+            330,
+            945,
+            367
+          ],
+          "polygon": [
+            [
+              560,
+              330
+            ],
+            [
+              945,
+              330
+            ],
+            [
+              945,
+              367
+            ],
+            [
+              560,
+              367
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "Ward No.:6",
+          "confidence": 0.999159038066864,
+          "bbox": [
+            1118,
+            330,
+            1289,
+            365
+          ],
+          "polygon": [
+            [
+              1118,
+              330
+            ],
+            [
+              1289,
+              330
+            ],
+            [
+              1289,
+              365
+            ],
+            [
+              1118,
+              365
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "(GR)  ET (a)",
+          "confidence": 0.7350577712059021,
+          "bbox": [
+            88,
+            513,
+            481,
+            564
+          ],
+          "polygon": [
+            [
+              88,
+              516
+            ],
+            [
+              481,
+              513
+            ],
+            [
+              481,
+              561
+            ],
+            [
+              88,
+              564
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "9072",
+          "confidence": 0.9362902641296387,
+          "bbox": [
+            1260,
+            488,
+            1402,
+            593
+          ],
+          "polygon": [
+            [
+              1260,
+              499
+            ],
+            [
+              1394,
+              488
+            ],
+            [
+              1402,
+              582
+            ],
+            [
+              1268,
+              593
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "lh elab: ",
+          "confidence": 0.5122883915901184,
+          "bbox": [
+            819,
+            692,
+            1153,
+            736
+          ],
+          "polygon": [
+            [
+              819,
+              695
+            ],
+            [
+              1153,
+              692
+            ],
+            [
+              1153,
+              733
+            ],
+            [
+              819,
+              736
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        },
+        {
+          "text": "P4613E I4HIIaK: 2",
+          "confidence": 0.5412270426750183,
+          "bbox": [
+            818,
+            731,
+            1159,
+            782
+          ],
+          "polygon": [
+            [
+              818,
+              731
+            ],
+            [
+              1159,
+              734
+            ],
+            [
+              1159,
+              782
+            ],
+            [
+              818,
+              779
+            ]
+          ],
+          "region_type": "text",
+          "content_type": "printed",
+          "handwriting": false,
+          "page_number": 1,
+          "engine": "paddleocr",
+          "metadata": {}
+        }
+      ],
+      "blocks": [
+        {
+          "bbox": [
+            100,
+            12,
+            1289,
+            367
+          ],
+          "lines": [
+            [
+              {
+                "text": "Government of Nepal has issued this Citizenship Certificate with following details.",
+                "confidence": 0.9983256459236145,
+                "bbox": [
+                  104,
+                  12,
+                  1229,
+                  57
+                ],
+                "polygon": [
+                  [
+                    104,
+                    12
+                  ],
+                  [
+                    1229,
+                    13
+                  ],
+                  [
+                    1229,
+                    57
+                  ],
+                  [
+                    104,
+                    56
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              }
+            ],
+            [
+              {
+                "text": "Citizenship Certificate No.:",
+                "confidence": 0.9996636509895325,
+                "bbox": [
+                  105,
+                  62,
+                  502,
+                  99
+                ],
+                "polygon": [
+                  [
+                    105,
+                    62
+                  ],
+                  [
+                    502,
+                    62
+                  ],
+                  [
+                    502,
+                    99
+                  ],
+                  [
+                    105,
+                    99
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              },
+              {
+                "text": "27-01-74-13302",
+                "confidence": 0.999994695186615,
+                "bbox": [
+                  562,
+                  62,
+                  791,
+                  97
+                ],
+                "polygon": [
+                  [
+                    562,
+                    62
+                  ],
+                  [
+                    791,
+                    62
+                  ],
+                  [
+                    791,
+                    97
+                  ],
+                  [
+                    562,
+                    97
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              },
+              {
+                "text": "Sex: Male",
+                "confidence": 0.9929260611534119,
+                "bbox": [
+                  1111,
+                  62,
+                  1256,
+                  100
+                ],
+                "polygon": [
+                  [
+                    1111,
+                    62
+                  ],
+                  [
+                    1256,
+                    62
+                  ],
+                  [
+                    1256,
+                    100
+                  ],
+                  [
+                    1111,
+                    100
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              }
+            ],
+            [
+              {
+                "text": "Full Name.:",
+                "confidence": 0.9546069502830505,
+                "bbox": [
+                  103,
+                  105,
+                  277,
+                  143
+                ],
+                "polygon": [
+                  [
+                    103,
+                    105
+                  ],
+                  [
+                    277,
+                    105
+                  ],
+                  [
+                    277,
+                    143
+                  ],
+                  [
+                    103,
+                    143
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              },
+              {
+                "text": "ANIKET GAUTAM",
+                "confidence": 0.9741505980491638,
+                "bbox": [
+                  561,
+                  106,
+                  852,
+                  142
+                ],
+                "polygon": [
+                  [
+                    561,
+                    107
+                  ],
+                  [
+                    852,
+                    106
+                  ],
+                  [
+                    852,
+                    141
+                  ],
+                  [
+                    561,
+                    142
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              }
+            ],
+            [
+              {
+                "text": "Date of Birth (AD):",
+                "confidence": 0.9961698651313782,
+                "bbox": [
+                  100,
+                  149,
+                  387,
+                  193
+                ],
+                "polygon": [
+                  [
+                    100,
+                    149
+                  ],
+                  [
+                    387,
+                    152
+                  ],
+                  [
+                    387,
+                    193
+                  ],
+                  [
+                    100,
+                    190
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              },
+              {
+                "text": "Year:2000",
+                "confidence": 0.9999586939811707,
+                "bbox": [
+                  560,
+                  150,
+                  713,
+                  190
+                ],
+                "polygon": [
+                  [
+                    560,
+                    152
+                  ],
+                  [
+                    713,
+                    150
+                  ],
+                  [
+                    713,
+                    188
+                  ],
+                  [
+                    560,
+                    190
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              },
+              {
+                "text": "Month:SEP",
+                "confidence": 0.9999592900276184,
+                "bbox": [
+                  853,
+                  151,
+                  1021,
+                  187
+                ],
+                "polygon": [
+                  [
+                    853,
+                    153
+                  ],
+                  [
+                    1021,
+                    151
+                  ],
+                  [
+                    1021,
+                    185
+                  ],
+                  [
+                    853,
+                    187
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              },
+              {
+                "text": "Day:17",
+                "confidence": 0.9908357262611389,
+                "bbox": [
+                  1106,
+                  148,
+                  1217,
+                  192
+                ],
+                "polygon": [
+                  [
+                    1106,
+                    148
+                  ],
+                  [
+                    1217,
+                    148
+                  ],
+                  [
+                    1217,
+                    192
+                  ],
+                  [
+                    1106,
+                    192
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              }
+            ],
+            [
+              {
+                "text": "Birth Place:",
+                "confidence": 0.9998252987861633,
+                "bbox": [
+                  102,
+                  194,
+                  279,
+                  234
+                ],
+                "polygon": [
+                  [
+                    102,
+                    194
+                  ],
+                  [
+                    279,
+                    196
+                  ],
+                  [
+                    279,
+                    234
+                  ],
+                  [
+                    102,
+                    232
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              },
+              {
+                "text": "District: Kathmandu",
+                "confidence": 0.9960625171661377,
+                "bbox": [
+                  561,
+                  197,
+                  856,
+                  234
+                ],
+                "polygon": [
+                  [
+                    561,
+                    197
+                  ],
+                  [
+                    856,
+                    197
+                  ],
+                  [
+                    856,
+                    234
+                  ],
+                  [
+                    561,
+                    234
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              }
+            ],
+            [
+              {
+                "text": "Metropolitan:Kathmandu",
+                "confidence": 0.997398316860199,
+                "bbox": [
+                  561,
+                  242,
+                  944,
+                  279
+                ],
+                "polygon": [
+                  [
+                    561,
+                    242
+                  ],
+                  [
+                    944,
+                    242
+                  ],
+                  [
+                    944,
+                    279
+                  ],
+                  [
+                    561,
+                    279
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              },
+              {
+                "text": "Ward No.:6",
+                "confidence": 0.9811261296272278,
+                "bbox": [
+                  1104,
+                  241,
+                  1286,
+                  276
+                ],
+                "polygon": [
+                  [
+                    1104,
+                    241
+                  ],
+                  [
+                    1286,
+                    241
+                  ],
+                  [
+                    1286,
+                    276
+                  ],
+                  [
+                    1104,
+                    276
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              }
+            ],
+            [
+              {
+                "text": "Permanent Address:",
+                "confidence": 0.9995574951171875,
+                "bbox": [
+                  101,
+                  283,
+                  398,
+                  322
+                ],
+                "polygon": [
+                  [
+                    101,
+                    283
+                  ],
+                  [
+                    398,
+                    285
+                  ],
+                  [
+                    398,
+                    322
+                  ],
+                  [
+                    101,
+                    320
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              },
+              {
+                "text": "District: Kathmandu",
+                "confidence": 0.9952992796897888,
+                "bbox": [
+                  561,
+                  285,
+                  856,
+                  322
+                ],
+                "polygon": [
+                  [
+                    561,
+                    285
+                  ],
+                  [
+                    856,
+                    285
+                  ],
+                  [
+                    856,
+                    322
+                  ],
+                  [
+                    561,
+                    322
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              }
+            ],
+            [
+              {
+                "text": "Metropolitan: Kathmandu",
+                "confidence": 0.9793616533279419,
+                "bbox": [
+                  560,
+                  330,
+                  945,
+                  367
+                ],
+                "polygon": [
+                  [
+                    560,
+                    330
+                  ],
+                  [
+                    945,
+                    330
+                  ],
+                  [
+                    945,
+                    367
+                  ],
+                  [
+                    560,
+                    367
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              },
+              {
+                "text": "Ward No.:6",
+                "confidence": 0.999159038066864,
+                "bbox": [
+                  1118,
+                  330,
+                  1289,
+                  365
+                ],
+                "polygon": [
+                  [
+                    1118,
+                    330
+                  ],
+                  [
+                    1289,
+                    330
+                  ],
+                  [
+                    1289,
+                    365
+                  ],
+                  [
+                    1118,
+                    365
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              }
+            ]
+          ],
+          "text": "Government of Nepal has issued this Citizenship Certificate with following details.\nCitizenship Certificate No.: 27-01-74-13302 Sex: Male\nFull Name.: ANIKET GAUTAM\nDate of Birth (AD): Year:2000 Month:SEP Day:17\nBirth Place: District: Kathmandu\nMetropolitan:Kathmandu Ward No.:6\nPermanent Address: District: Kathmandu\nMetropolitan: Kathmandu Ward No.:6",
+          "block_type": "paragraph"
+        },
+        {
+          "bbox": [
+            88,
+            488,
+            1402,
+            593
+          ],
+          "lines": [
+            [
+              {
+                "text": "(GR)  ET (a)",
+                "confidence": 0.7350577712059021,
+                "bbox": [
+                  88,
+                  513,
+                  481,
+                  564
+                ],
+                "polygon": [
+                  [
+                    88,
+                    516
+                  ],
+                  [
+                    481,
+                    513
+                  ],
+                  [
+                    481,
+                    561
+                  ],
+                  [
+                    88,
+                    564
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              },
+              {
+                "text": "9072",
+                "confidence": 0.9362902641296387,
+                "bbox": [
+                  1260,
+                  488,
+                  1402,
+                  593
+                ],
+                "polygon": [
+                  [
+                    1260,
+                    499
+                  ],
+                  [
+                    1394,
+                    488
+                  ],
+                  [
+                    1402,
+                    582
+                  ],
+                  [
+                    1268,
+                    593
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              }
+            ]
+          ],
+          "text": "(GR)  ET (a) 9072",
+          "block_type": "paragraph"
+        },
+        {
+          "bbox": [
+            818,
+            692,
+            1159,
+            782
+          ],
+          "lines": [
+            [
+              {
+                "text": "lh elab: ",
+                "confidence": 0.5122883915901184,
+                "bbox": [
+                  819,
+                  692,
+                  1153,
+                  736
+                ],
+                "polygon": [
+                  [
+                    819,
+                    695
+                  ],
+                  [
+                    1153,
+                    692
+                  ],
+                  [
+                    1153,
+                    733
+                  ],
+                  [
+                    819,
+                    736
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              }
+            ],
+            [
+              {
+                "text": "P4613E I4HIIaK: 2",
+                "confidence": 0.5412270426750183,
+                "bbox": [
+                  818,
+                  731,
+                  1159,
+                  782
+                ],
+                "polygon": [
+                  [
+                    818,
+                    731
+                  ],
+                  [
+                    1159,
+                    734
+                  ],
+                  [
+                    1159,
+                    782
+                  ],
+                  [
+                    818,
+                    779
+                  ]
+                ],
+                "region_type": "text",
+                "content_type": "printed",
+                "handwriting": false,
+                "page_number": 1,
+                "engine": "paddleocr",
+                "metadata": {}
+              }
+            ]
+          ],
+          "text": "lh elab:\nP4613E I4HIIaK: 2",
+          "block_type": "paragraph"
+        }
+      ],
+      "text": "Government of Nepal has issued this Citizenship Certificate with following details.\nCitizenship Certificate No.: 27-01-74-13302 Sex: Male\nFull Name.: ANIKET GAUTAM\nDate of Birth (AD): Year:2000 Month:SEP Day:17\nBirth Place: District: Kathmandu\nMetropolitan:Kathmandu Ward No.:6\nPermanent Address: District: Kathmandu\nMetropolitan: Kathmandu Ward No.:6\n\n(GR)  ET (a) 9072\n\nlh elab:\nP4613E I4HIIaK: 2",
+      "tables": [
+        {
+          "bbox": [
+            100,
+            62,
+            1289,
+            367
+          ],
+          "columns": [
+            100,
+            560,
+            1104
+          ],
+          "rows": [
+            {
+              "cells": [
+                {
+                  "text": "Citizenship Certificate No.:",
+                  "bbox": [
+                    105,
+                    62,
+                    502,
+                    99
+                  ],
+                  "row_idx": 0,
+                  "col_idx": 0
+                },
+                {
+                  "text": "27-01-74-13302",
+                  "bbox": [
+                    562,
+                    62,
+                    791,
+                    97
+                  ],
+                  "row_idx": 0,
+                  "col_idx": 1
+                },
+                {
+                  "text": "Sex: Male",
+                  "bbox": [
+                    1111,
+                    62,
+                    1256,
+                    100
+                  ],
+                  "row_idx": 0,
+                  "col_idx": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Full Name.:",
+                  "bbox": [
+                    103,
+                    105,
+                    277,
+                    143
+                  ],
+                  "row_idx": 1,
+                  "col_idx": 0
+                },
+                {
+                  "text": "ANIKET GAUTAM",
+                  "bbox": [
+                    561,
+                    106,
+                    852,
+                    142
+                  ],
+                  "row_idx": 1,
+                  "col_idx": 1
+                },
+                {
+                  "text": "",
+                  "bbox": [
+                    1104,
+                    105,
+                    1154,
+                    143
+                  ],
+                  "row_idx": 1,
+                  "col_idx": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Date of Birth (AD):",
+                  "bbox": [
+                    100,
+                    149,
+                    387,
+                    193
+                  ],
+                  "row_idx": 2,
+                  "col_idx": 0
+                },
+                {
+                  "text": "Year:2000 Month:SEP",
+                  "bbox": [
+                    560,
+                    150,
+                    1021,
+                    190
+                  ],
+                  "row_idx": 2,
+                  "col_idx": 1
+                },
+                {
+                  "text": "Day:17",
+                  "bbox": [
+                    1106,
+                    148,
+                    1217,
+                    192
+                  ],
+                  "row_idx": 2,
+                  "col_idx": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Birth Place:",
+                  "bbox": [
+                    102,
+                    194,
+                    279,
+                    234
+                  ],
+                  "row_idx": 3,
+                  "col_idx": 0
+                },
+                {
+                  "text": "District: Kathmandu",
+                  "bbox": [
+                    561,
+                    197,
+                    856,
+                    234
+                  ],
+                  "row_idx": 3,
+                  "col_idx": 1
+                },
+                {
+                  "text": "",
+                  "bbox": [
+                    1104,
+                    194,
+                    1154,
+                    234
+                  ],
+                  "row_idx": 3,
+                  "col_idx": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "",
+                  "bbox": [
+                    100,
+                    241,
+                    560,
+                    279
+                  ],
+                  "row_idx": 4,
+                  "col_idx": 0
+                },
+                {
+                  "text": "Metropolitan:Kathmandu",
+                  "bbox": [
+                    561,
+                    242,
+                    944,
+                    279
+                  ],
+                  "row_idx": 4,
+                  "col_idx": 1
+                },
+                {
+                  "text": "Ward No.:6",
+                  "bbox": [
+                    1104,
+                    241,
+                    1286,
+                    276
+                  ],
+                  "row_idx": 4,
+                  "col_idx": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "Permanent Address:",
+                  "bbox": [
+                    101,
+                    283,
+                    398,
+                    322
+                  ],
+                  "row_idx": 5,
+                  "col_idx": 0
+                },
+                {
+                  "text": "District: Kathmandu",
+                  "bbox": [
+                    561,
+                    285,
+                    856,
+                    322
+                  ],
+                  "row_idx": 5,
+                  "col_idx": 1
+                },
+                {
+                  "text": "",
+                  "bbox": [
+                    1104,
+                    283,
+                    1154,
+                    322
+                  ],
+                  "row_idx": 5,
+                  "col_idx": 2
+                }
+              ]
+            },
+            {
+              "cells": [
+                {
+                  "text": "",
+                  "bbox": [
+                    100,
+                    330,
+                    560,
+                    367
+                  ],
+                  "row_idx": 6,
+                  "col_idx": 0
+                },
+                {
+                  "text": "Metropolitan: Kathmandu",
+                  "bbox": [
+                    560,
+                    330,
+                    945,
+                    367
+                  ],
+                  "row_idx": 6,
+                  "col_idx": 1
+                },
+                {
+                  "text": "Ward No.:6",
+                  "bbox": [
+                    1118,
+                    330,
+                    1289,
+                    365
+                  ],
+                  "row_idx": 6,
+                  "col_idx": 2
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "key_values": {
+        "Citizenship Certificate No.": "27-01-74-13302",
+        "Sex": "Male",
+        "Date of Birth (AD)": "Year:2000",
+        "Year": "2000",
+        "Month": "SEP",
+        "Day": "17",
+        "District": "Kathmandu",
+        "Metropolitan": "Kathmandu",
+        "Ward No.": "6",
+        "lh elab": "P4613E I4HIIaK: 2",
+        "P4613E I4HIIaK": "2"
+      },
+      "checkboxes": [
+        {
+          "type": "checkbox",
+          "label": "(GR)  ET (a)",
+          "associated_text": "(GR)  ET (a)",
+          "checked": true,
+          "bbox": [
+            516,
+            490,
+            557,
+            515
+          ],
+          "confidence": 0.95
+        }
+      ],
+      "metadata": {}
+    }
+  ],
+  "full_text": "Government of Nepal has issued this Citizenship Certificate with following details.\nCitizenship Certificate No.: 27-01-74-13302 Sex: Male\nFull Name.: ANIKET GAUTAM\nDate of Birth (AD): Year:2000 Month:SEP Day:17\nBirth Place: District: Kathmandu\nMetropolitan:Kathmandu Ward No.:6\nPermanent Address: District: Kathmandu\nMetropolitan: Kathmandu Ward No.:6\n\n(GR)  ET (a) 9072\n\nlh elab:\nP4613E I4HIIaK: 2",
+  "metadata": {
+    "engine": "paddleocr",
+    "languages": [
+      "en"
+    ],
+    "duration_seconds": 9.872
+  }
+}

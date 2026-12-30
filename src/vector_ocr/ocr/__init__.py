@@ -5,7 +5,6 @@ from vector_ocr.ocr.paddle import PaddleOCREngine
 from vector_ocr.ocr.router import OCRRouter
 
 __all__ = [
-
     "OCREngine",
     "OCRRouter",
     "PaddleOCREngine",

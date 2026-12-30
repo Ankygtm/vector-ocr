@@ -1,6 +1,7 @@
 """Layout and region detection module."""
 
 import logging
+
 import cv2
 import numpy as np
 from PIL import Image
@@ -25,7 +26,9 @@ class LayoutDetector:
         kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (30, 3))
         merged = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, kernel)
 
-        num_labels, labels, stats, centroids = cv2.connectedComponentsWithStats(merged, connectivity=8)
+        num_labels, labels, stats, centroids = cv2.connectedComponentsWithStats(
+            merged, connectivity=8
+        )
 
         regions = []
         for i in range(1, num_labels):
